@@ -33,16 +33,25 @@ fonts = "\n".join([
     face("Aileron", 700, AILERON / "aileron-latin-700-normal.woff2"),
 ])
 
-# The pattern tile and the single stroke, as CSS mask images.
+# The pattern tile, as a CSS mask image.
 tile = (BRAND / "pattern-tile.svg").read_text().strip()
-motif = (BRAND / "pattern-motif.svg").read_text().strip()
-
 css = (HERE / "src/styles.css").read_text()
-css = css.replace(":root {", ":root {\n  --tile: " + data_uri(tile) + ";\n  --motif: " + data_uri(motif) + ";", 1)
+css = css.replace(":root {", ":root {\n  --tile: " + data_uri(tile) + ";", 1)
+
+MODEBTN = ('<button class="mode" type="button" aria-label="Switch to the day look">'
+           '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500Z"/></svg>'
+           '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>'
+           '</button>')
+WA = ('<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">'
+      '<path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.600-1.200A9 9 0 1 0 12 3Z"/><path d="M9 8.500c0 3.500 3 6.500 6.500 6.500" stroke-linecap="round"/></svg>')
+TICK = ('<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="m5 12.500 4.500 4.500L19 7.500"/></svg>')
 
 body = (HERE / "src/body.html").read_text()
 for key, name in [("WORDMARK", "wordmark"), ("STACKED", "wordmark-stacked"), ("MARK", "logomark")]:
     body = body.replace("{{" + key + "}}", (BRAND / f"{name}.svg").read_text())
+for key, val in [("MODEBTN", MODEBTN), ("WA", WA), ("TICK", TICK)]:
+    body = body.replace("{{" + key + "}}", val)
 
 page = f"""<title>Queens Gallery New Look</title>
 <meta name="claude:viewport-fit-sides" content="cover">
