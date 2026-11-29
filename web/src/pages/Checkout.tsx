@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { MapPicker } from "../components/MapPicker";
+import { MAP_HAS_SEARCH, MapPicker } from "../components/MapPicker";
 import type { LatLng } from "../data";
 import { longDate, naira } from "../format";
 import { distanceKm, feeFor } from "../geo";
@@ -138,7 +138,7 @@ export function Checkout() {
               <>
                 <div className="field">
                   <span>{f.isGift ? "Where should we deliver it?" : "Where should we deliver?"}</span>
-                  <p className="muted small map-help">Tap the map on the exact spot, then drag the pin if you need to. Delivery is within {maxKm} km of our shop in Ife.</p>
+                  <p className="muted small map-help">{MAP_HAS_SEARCH ? "Search for a place near you or tap the map, then drag the pin to the exact spot." : "Tap the map on the exact spot, then drag the pin if you need to."} Delivery is within {maxKm} km of our shop in Ife.</p>
                   <MapPicker
                     center={pin ?? delivery.shop}
                     fixed={delivery.shop}
