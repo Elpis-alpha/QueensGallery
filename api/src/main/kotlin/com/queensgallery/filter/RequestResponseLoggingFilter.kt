@@ -119,7 +119,7 @@ class RequestResponseLoggingFilter(
     }
 
     private companion object {
-        val EXCLUDED_PATHS = listOf("/swagger-ui", "/docs", "/v3/api-docs")
+        val EXCLUDED_PATHS = listOf("/swagger-ui", "/docs", "/v3/api-docs", "/health")
     }
 }
 

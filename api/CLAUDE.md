@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The API behind the Queensgallery shop (`../web`), a home bakery in Ile-Ife: products with sizes and hamper contents, guest checkout and orders, and the shop settings (shop pin, delivery fee bands, notice days, order deadline, contact). Called by the shop's public pages and by the owner's admin pages.
 
-Kotlin 2.3 / Spring Boot 4.1 / JDK 21. Postgres (Prisma Postgres) via **JDBI v3 with raw SQL** (no JPA). Planned deployment: Docker on a VPS. The template's Lambda handler and `lambdaZip` still work.
+Kotlin 2.3 / Spring Boot 4.1 / JDK 21. Postgres (Prisma Postgres) via **JDBI v3 with raw SQL** (no JPA). Deployed with Docker on the brother's VPS behind his shared nginx (`Dockerfile`, `docker-compose.yml`, `.env.example`; steps in `docs/DEPLOYMENT.md`). Flyway migrates on startup there. The template's Lambda handler and `lambdaZip` still work as a fallback.
 
 This started from the Qucoon base template, which is a guide to how our code looks. Change or delete anything that doesn't suit this project.
 
@@ -22,7 +22,7 @@ This started from the Qucoon base template, which is a guide to how our code loo
 ./gradlew bootRun                  # local; forces --spring.profiles.active=dev (needs local application-dev.properties)
 ./gradlew test                     # JUnit
 ./gradlew test --tests "*OrderServiceTest"
-./gradlew clean bootJar            # the jar for Docker
+./gradlew clean bootJar            # the jar (Docker builds its own: docker compose up -d --build)
 ./gradlew clean lambdaZip          # Lambda package, if ever needed
 ```
 
@@ -77,7 +77,7 @@ Rules that matter:
 
 ## Still to build
 
-1. Dockerfile and compose for the VPS.
+1. Connect the website (`../web`) to this API, after the design pass.
 
 ## Code conventions
 

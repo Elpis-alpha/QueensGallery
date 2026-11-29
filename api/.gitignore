@@ -22,6 +22,7 @@ src/main/resources/application-*.properties
 src/main/resources/application-*.yml
 .env
 .env.*
+!.env.example
 
 ### Secrets and key material ###
 *.key

@@ -1,0 +1,62 @@
+# Runs on the landing-here-netcup VPS next to the shared nginx (nginx-overseer). The API joins the external
+# network overseer-edge and nginx reaches it as queensgallery-api:8080. No ports are published to the host.
+# Settings come from .env (copy .env.example). See docs/DEPLOYMENT.md.
+
+services:
+  api:
+    build: .
+    image: queensgallery-api:latest
+    container_name: queensgallery-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - TZ=Africa/Lagos
+    mem_limit: 768m
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # A dump of the database every 24 hours, kept for 14 days in ./backups (Prisma Postgres free has no backups).
+  backup:
+    image: postgres:18-alpine
+    container_name: queensgallery-backup
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - TZ=Africa/Lagos
+    volumes:
+      - ./backups:/backups
+    mem_limit: 256m
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while :; do
+          if [ -n "$$BACKUP_DATABASE_URL" ]; then
+            if pg_dump "$$BACKUP_DATABASE_URL" -Fc -f "/backups/queensgallery-$$(date +%F).dump"; then echo "backup done"; else echo "backup FAILED"; fi
+            find /backups -name "queensgallery-*.dump" -mtime +14 -delete
+          else
+            echo "BACKUP_DATABASE_URL not set; no backup"
+          fi
+          sleep 24h
+        done
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "2"
+
+networks:
+  edge:
+    name: overseer-edge
+    external: true

@@ -42,7 +42,7 @@ class StageEnforcementFilter(
     private companion object {
         // Routes with no {stage} prefix, e.g. a webhook URL registered with a provider.
         val EXCLUDED_PATHS = listOf(
-            "/swagger-ui", "/v3/api-docs", "/docs", "/webhook"
+            "/swagger-ui", "/v3/api-docs", "/docs", "/webhook", "/health"
         )
     }
 }
