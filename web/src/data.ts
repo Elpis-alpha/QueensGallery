@@ -39,16 +39,16 @@ export const DEFAULT_PRODUCTS: Product[] = [
     name: "Santa 4 Family",
     category: "Hampers",
     blurb: "Our biggest hamper: a full Christmas pantry with an 8″ fruit cake at its heart.",
-    options: [{ id: "std", label: "Hamper", price: 130000 }],
+    options: [{ id: "std", label: "Hamper", price: 150000 }],
     contents: [
       "8″ rich fruity Christmas cake",
       "2L vegetable oil",
-      "Two 2kg Golden Sella Basmati rice",
+      "5kg Golden Sella Basmati rice",
       "3 Golden Penny spaghetti",
       "Quick oats",
       "Cornflakes",
       "Custard",
-      "Milk",
+      "Peak milk",
       "Milo",
       "Blue Band butter",
       "Honey",
@@ -56,17 +56,17 @@ export const DEFAULT_PRODUCTS: Product[] = [
       "Fruit juice",
       "2 Maryland cookies",
       "2 crackers",
-      "Complimentary card",
+      "Complimentary cards",
     ],
     art: "hamper",
     visible: true,
   },
   {
-    id: "santa-for-friends",
-    name: "Santa for Friends",
+    id: "santa-4-friends",
+    name: "Santa 4 Friends",
     category: "Hampers",
     blurb: "A thoughtful gift for friends and colleagues, with a loaf of our Christmas cake.",
-    options: [{ id: "std", label: "Hamper", price: 65000 }],
+    options: [{ id: "std", label: "Hamper", price: 75000 }],
     contents: [
       "Rich fruity Christmas cake (loaf)",
       "2kg Golden Sella rice",
@@ -118,7 +118,7 @@ export const DEFAULT_DELIVERY: DeliverySettings = {
   // Her shop, from the owner's pin: 7°29'47.6"N 4°31'07.4"E (plus code FGW9+JC Ife).
   shop: { lat: 7.496556, lng: 4.518722 },
   pickupAddress:
-    "Beside Ajibabs Autos & Gadgets, opposite My Car Wash, Ibadan–Ife Road (after the OAU campus gate, before Diganga Hotel), Ile-Ife",
+    "Beside Ajibabs Autos & Gadgets, opposite My Car Wash, Ibadan–Ife Road (after the OAU campus gate, before the new Diganga Hostel), Ile-Ife",
   bands: [
     { upToKm: 3, fee: 1000 },
     { upToKm: 6, fee: 1500 },
@@ -127,7 +127,8 @@ export const DEFAULT_DELIVERY: DeliverySettings = {
   ],
   noticeDays: 1,
   deadline: "2026-12-20",
-  contact: {}, // the owner hasn't sent her numbers yet
+  // From her Christmas flier (29 Nov 2026). She also has @queensgallery_dine (food) and a TikTok.
+  contact: { whatsapp: "+2348151645058", instagram: "queensgallery_cake" },
 };
 
 // Delivery orders: Paid → Out for delivery → Delivered. Pickup orders: Paid → Ready for pickup → Collected.
@@ -166,10 +167,10 @@ export const SAMPLE_ORDERS: Order[] = [
   {
     ref: "QG-24817",
     createdAt: "2026-11-28T09:12:00+01:00",
-    items: [{ productId: "santa-4-family", name: "Santa 4 Family", optionLabel: "Hamper", price: 130000, qty: 1 }],
-    subtotal: 130000,
+    items: [{ productId: "santa-4-family", name: "Santa 4 Family", optionLabel: "Hamper", price: 150000, qty: 1 }],
+    subtotal: 150000,
     deliveryFee: 2500,
-    total: 132500,
+    total: 152500,
     status: "Paid",
     customer: { name: "Adaeze Okafor", phone: "0803 555 0142", email: "adaeze@example.com" },
     isGift: true,
@@ -201,10 +202,10 @@ export const SAMPLE_ORDERS: Order[] = [
   {
     ref: "QG-24779",
     createdAt: "2026-11-26T12:05:00+01:00",
-    items: [{ productId: "santa-for-friends", name: "Santa for Friends", optionLabel: "Hamper", price: 65000, qty: 3 }],
-    subtotal: 195000,
+    items: [{ productId: "santa-4-friends", name: "Santa 4 Friends", optionLabel: "Hamper", price: 75000, qty: 3 }],
+    subtotal: 225000,
     deliveryFee: 1000,
-    total: 196000,
+    total: 226000,
     status: "Delivered",
     customer: { name: "Chioma Eze", phone: "0816 555 0177", email: "chioma@example.com" },
     isGift: false,

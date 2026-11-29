@@ -35,20 +35,23 @@ Sent after she saw the demo (she said she loves it: "soooo nice and beautiful").
 
 `docs/design/` is a visual review made on 29 Nov 2026, before the brand material above arrived, so it doesn't use her brand. Anyone doing their own design pass may want to form a view from her material first and read it afterwards. For this user, "UI" means visual beauty, not UX.
 
-## Catalogue (from the owner, 23 Nov 2026)
+## Catalogue (from the owner: list of 23 Nov 2026, prices and contents updated to her flier of 29 Nov)
 
 | Item | Price |
 | --- | --- |
 | Rich fruity Christmas cake: loaf / 6″ / 8″ | ₦10,000 / ₦20,000 / ₦28,000 |
-| Santa 4 Family hamper | ₦130,000 |
-| Santa for Friends hamper | ₦65,000 |
+| Santa 4 Family hamper | ₦150,000 |
+| Santa 4 Friends hamper | ₦75,000 |
 
 The hamper contents are in `web/src/data.ts` and `api/.../V10__seed_christmas_catalogue.sql`, taken from her latest message (12:10, which dropped "Baskets" and "Net").
 
-**Her Christmas flier (29 Nov 2026) differs, and the site doesn't reflect it yet:**
-- Santa 4 Family **₦150,000** and Santa 4 Friends **₦75,000** (the list above says ₦130,000 and ₦65,000). The flier spells both "Santa 4".
-- Santa 4 Family: **5kg** Golden Sella Basmati (not two 2kg), **Peak** Milk, "complimentary cards".
-- Contact: WhatsApp **+234 815 164 5058**; Instagram **@queensgallery_dine** and **@queensgallery_cake**; TikTok **@Queensgallery_ile ife**. Location: "Ibadan road, just before new Diganga hostel".
+**From her Christmas flier (29 Nov 2026), now on the site and in the seeds:**
+- Santa 4 Family ₦150,000 and Santa 4 Friends ₦75,000 (her 23 Nov list said ₦130,000 and ₦65,000; the flier is newer). Both spelled "Santa 4".
+- Santa 4 Family: 5kg Golden Sella Basmati, Peak milk, complimentary cards.
+- Contact: WhatsApp +234 815 164 5058 and Instagram @queensgallery_cake are set as the defaults. She also has @queensgallery_dine and TikTok @Queensgallery_ile ife. Location wording: "Ibadan road, just before new Diganga hostel".
+- `V6` and `V10` were edited in place for this: no real database has applied them yet. Once one has, changes need a new migration.
+
+**Not yet reflected** (visual work waits for the design pass):
 - Her real cake is topped with candied fruit, orange slices and cashews, with no icing. The hamper is a cellophane-wrapped basket with a gold bow.
 - The brand deck describes a wider business than Christmas: breakfasts, small chops, cakes and desserts.
 
@@ -62,12 +65,12 @@ The hamper contents are in `web/src/data.ts` and `api/.../V10__seed_christmas_ca
 
 ## Open questions for the owner
 
-1. **She is in Ile-Ife**: beside Ajibabs Autos & Gadgets, opposite My Car Wash, Ibadan–Ife Road, after the OAU campus gate and before Diganga Hotel (also described as opposite GLT church). Shop pin from her: 7°29'47.6"N 4°31'07.4"E = 7.496556, 4.518722 (plus code FGW9+JC Ife), set in `DEFAULT_DELIVERY`. The distance bands (₦1,000 within 3 km, ₦1,500 to 6 km, ₦2,500 to 10 km, ₦3,500 to 15 km), notice (1 day) and order deadline (20 Dec) are **placeholders** she should set.
+1. **She is in Ile-Ife**: beside Ajibabs Autos & Gadgets, opposite My Car Wash, Ibadan–Ife Road, after the OAU campus gate and before the new Diganga Hostel (also described as opposite GLT church). Shop pin from her: 7°29'47.6"N 4°31'07.4"E = 7.496556, 4.518722 (plus code FGW9+JC Ife), set in `DEFAULT_DELIVERY`. The distance bands (₦1,000 within 3 km, ₦1,500 to 6 km, ₦2,500 to 10 km, ₦3,500 to 15 km), notice (1 day) and order deadline (20 Dec) are **placeholders** she should set.
 2. Last order date, how much notice she needs, any days she's closed, and how many orders a day she can bake.
 3. Santa 4 Family: does it include the 8″ cake or a loaf? (Her list says "8″ rich fruity Christmas cake loaf".) Were Baskets and Net removed on purpose?
 4. Is the business CAC-registered (affects the Paystack account type and cap)?
 5. Does she absorb the Paystack fee or pass it on?
-6. Contact: on the flier now (above). Confirm which Instagram account the shop should link to, and whether the flier prices replace the 23 Nov list.
+6. Contact: from the flier (above). Confirm the shop should link @queensgallery_cake, not @queensgallery_dine.
 7. Photos for each product. The flier has product shots of the three cake sizes and the hamper; she'll upload her own through the admin.
 
 **Questions doc sent to her:** `.docs/bakery-site/what-we-need-from-you.docx` in the Thrive repo folder (contact, story, servings, alcohol, hamper sizes, capacity and closed days, CAC, Paystack fee, international cards, rules). Daily order caps, closed days and an admin "due today" bake list are the next likely features (from the 29 Nov 2026 review).

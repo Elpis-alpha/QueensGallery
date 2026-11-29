@@ -11,7 +11,7 @@ import { useCartDetails, useStore } from "../store";
 const CARD_LIMIT = 200;
 const QUICK_DAYS = 4; // date buttons before "Other date"
 // What the buyer has typed survives a reload, or the phone dropping the tab while they check WhatsApp.
-const DRAFT_KEY = "qg.v5.checkout";
+const DRAFT_KEY = "qg.v6.checkout";
 
 const BLANK = {
   name: "", phone: "", email: "",
