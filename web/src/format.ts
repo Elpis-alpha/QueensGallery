@@ -24,3 +24,10 @@ export const addDays = (iso: string, days: number) => {
 };
 
 export const ordersClosed = (deadline?: string) => Boolean(deadline) && todayLagos() > deadline!;
+
+// "₦1,000–₦3,500" across the delivery bands.
+export const feeRange = (fees: number[]) => {
+  if (!fees.length) return "";
+  const lo = Math.min(...fees), hi = Math.max(...fees);
+  return lo === hi ? naira(lo) : `${naira(lo)}–${naira(hi)}`;
+};

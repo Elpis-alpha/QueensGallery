@@ -1,40 +1,88 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { WhatsAppUs } from "../components/Contact";
 import { MAP_HAS_SEARCH, MapPicker } from "../components/MapPicker";
 import type { LatLng } from "../data";
 import { addDays, longDate, naira, ordersClosed, todayLagos } from "../format";
 import { distanceKm, feeFor } from "../geo";
+import { anyPhone, ngPhone } from "../phone";
 import { useCartDetails, useStore } from "../store";
 
 const CARD_LIMIT = 200;
+const QUICK_DAYS = 4; // date buttons before "Other date"
+// What the buyer has typed survives a reload, or the phone dropping the tab while they check WhatsApp.
+const DRAFT_KEY = "qg.v5.checkout";
+
+const BLANK = {
+  name: "", phone: "", email: "",
+  isGift: false, recipientName: "", recipientPhone: "", surprise: false, cardMessage: "",
+  fulfilment: "delivery" as "delivery" | "pickup",
+  address: "", date: "", otherDate: false, notes: "",
+};
+type Form = typeof BLANK;
+type FieldKey = "name" | "phone" | "email" | "recipientName" | "recipientPhone" | "pin" | "address" | "date";
+const FIELD_ORDER: FieldKey[] = ["name", "phone", "email", "recipientName", "recipientPhone", "pin", "address", "date"];
+
+function loadDraft(): { f?: Partial<Form>; pin?: LatLng } {
+  try {
+    return JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+const weekday = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-NG", { weekday: "short" });
+const dayMonth = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-NG", { day: "numeric", month: "short" });
 
 export function Checkout() {
   const { placeOrder, delivery } = useStore();
   const { lines, subtotal } = useCartDetails();
   const navigate = useNavigate();
 
-  const [f, setF] = useState({
-    name: "", phone: "", email: "",
-    isGift: false, recipientName: "", recipientPhone: "", cardMessage: "",
-    fulfilment: "delivery" as "delivery" | "pickup",
-    address: "", date: "", notes: "",
-  });
-  const [pin, setPin] = useState<LatLng>();
+  const [f, setF] = useState<Form>(() => ({ ...BLANK, ...loadDraft().f }));
+  const [pin, setPin] = useState<LatLng | undefined>(() => loadDraft().pin);
+  const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
+  const [formError, setFormError] = useState("");
   const [locating, setLocating] = useState(false);
-  const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
   const [processing, setProcessing] = useState(false);
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ f, pin }));
+    } catch {
+      /* private mode: the form just won't survive a reload */
+    }
+  }, [f, pin]);
+
+  const clearErrors = (...keys: FieldKey[]) =>
+    setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.includes(k as FieldKey))));
+  const update = (patch: Partial<Form>, ...clear: FieldKey[]) => {
+    setF((prev) => ({ ...prev, ...patch }));
+    if (clear.length) clearErrors(...clear);
+  };
+  const set = (k: keyof Form & string) => (e: { target: { value: string } }) => update({ [k]: e.target.value } as Partial<Form>, k as FieldKey);
+  const placePin = (p: LatLng) => {
+    setPin(p);
+    clearErrors("pin");
+  };
 
   const maxKm = Math.max(0, ...delivery.bands.map((b) => b.upToKm));
   const km = pin ? distanceKm(delivery.shop, pin) : undefined;
   const fee = km === undefined ? undefined : feeFor(km, delivery.bands);
   const outOfRange = km !== undefined && fee === null;
   const isDelivery = f.fulfilment === "delivery";
+  const kind = isDelivery ? "delivery" : "pickup";
   const deliveryFee = isDelivery ? fee ?? 0 : 0;
   const total = subtotal + deliveryFee;
-  const earliest = addDays(todayLagos(), delivery.noticeDays);
-  const closed = ordersClosed(delivery.deadline);
+
+  const today = todayLagos();
+  const earliest = addDays(today, delivery.noticeDays);
+  const latest = delivery.lastDate;
+  const quickDates = Array.from({ length: QUICK_DAYS }, (_, i) => addDays(earliest, i)).filter((d) => !latest || d <= latest);
+  const showCalendar = f.otherDate || (f.date !== "" && !quickDates.includes(f.date));
+  const dayName = (iso: string) => (iso === today ? "Today" : iso === addDays(today, 1) ? "Tomorrow" : weekday(iso));
+  const closed = ordersClosed(delivery.deadline) || (latest !== undefined && latest < earliest);
 
   if (lines.length === 0) {
     return (
@@ -47,30 +95,58 @@ export function Checkout() {
   }
 
   const useMyLocation = () => {
-    if (!navigator.geolocation) return setError("Your browser can't share its location. Tap the map instead.");
+    if (!navigator.geolocation) return setErrors((e) => ({ ...e, pin: "Your browser can't share its location. Tap the map instead." }));
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setPin({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        placePin({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setLocating(false);
-        setError("");
       },
       () => {
         setLocating(false);
-        setError("We couldn't get your location. Tap the map to place the pin instead.");
+        setErrors((e) => ({ ...e, pin: "We couldn't get your location. Tap the map to place the pin instead." }));
       },
       { enableHighAccuracy: true, timeout: 10000 },
     );
   };
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (closed) return setError(`Sorry, we stopped taking orders on ${longDate(delivery.deadline!)}.`);
-    if (isDelivery && !pin) return setError("Place the pin on the map where we should deliver.");
-    if (isDelivery && outOfRange) return setError("That spot is outside our delivery area. Choose pickup, or call us to arrange it.");
-    if (!f.date) return setError(`Choose a ${isDelivery ? "delivery" : "pickup"} date.`);
-    if (f.date < earliest) return setError(`The earliest ${isDelivery ? "delivery" : "pickup"} date is ${longDate(earliest)}.`);
-    setError("");
+  const validate = () => {
+    const e: Partial<Record<FieldKey, string>> = {};
+    if (!f.name.trim()) e.name = "Enter your name.";
+    if (!anyPhone(f.phone)) {
+      e.phone = f.phone.trim()
+        ? "Enter a number like 0803 123 4567, or with the country code if you're abroad (+44…)."
+        : "Enter your phone number.";
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = f.email.trim() ? "Check the email address." : "Enter your email for the receipt.";
+    if (f.isGift) {
+      if (!f.recipientName.trim()) e.recipientName = "Who is it for?";
+      if (!ngPhone(f.recipientPhone)) e.recipientPhone = "Enter their Nigerian number, like 0803 123 4567.";
+    }
+    if (isDelivery) {
+      if (!pin) e.pin = "Place the pin on the map where we should deliver.";
+      else if (outOfRange) e.pin = "That spot is outside our delivery area. Choose pickup, or WhatsApp us to arrange it.";
+      if (!f.address.trim()) e.address = "Tell us the address, or the nearest landmark.";
+    }
+    if (!f.date) e.date = `Choose a ${kind} date.`;
+    else if (f.date < earliest) e.date = `The earliest ${kind} date is ${longDate(earliest)}.`;
+    else if (latest && f.date > latest) e.date = `The last ${kind} date is ${longDate(latest)}.`;
+    return e;
+  };
+
+  const submit = (ev: FormEvent) => {
+    ev.preventDefault();
+    if (closed) return setFormError("Sorry, we're not taking new orders right now.");
+    setFormError("");
+    const e = validate();
+    setErrors(e);
+    const first = FIELD_ORDER.find((k) => e[k]);
+    if (first) {
+      const el = document.getElementById(`f-${first}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
+      return;
+    }
     setPaying(true);
   };
 
@@ -80,9 +156,10 @@ export function Checkout() {
       const order = placeOrder({
         items: lines.map((l) => ({ productId: l.productId, name: l.product.name, optionLabel: l.option.label, price: l.option.price, qty: l.qty })),
         subtotal, deliveryFee, total,
-        customer: { name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim() },
+        customer: { name: f.name.trim(), phone: anyPhone(f.phone)!, email: f.email.trim() },
         isGift: f.isGift,
-        recipient: f.isGift ? { name: f.recipientName.trim(), phone: f.recipientPhone.trim() } : undefined,
+        recipient: f.isGift ? { name: f.recipientName.trim(), phone: ngPhone(f.recipientPhone)! } : undefined,
+        surprise: f.isGift && f.surprise ? true : undefined,
         cardMessage: f.cardMessage.trim() || undefined,
         fulfilment: f.fulfilment,
         location: isDelivery ? pin : undefined,
@@ -91,38 +168,70 @@ export function Checkout() {
         date: f.date,
         notes: f.notes.trim() || undefined,
       });
+      try {
+        sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        /* nothing saved */
+      }
       navigate(`/order/${order.ref}`);
     }, 1200);
   };
+
+  // Ties a field to its message for screen readers, and lets submit jump to the first problem.
+  const a11y = (k: FieldKey) => ({
+    id: `f-${k}`,
+    "aria-invalid": errors[k] ? true : undefined,
+    "aria-describedby": errors[k] ? `f-${k}-err` : undefined,
+  });
+  const err = (k: FieldKey) => errors[k] && <small className="field-error" id={`f-${k}-err`}>{errors[k]}</small>;
+  const hasErrors = Object.keys(errors).length > 0;
 
   return (
     <main className="wrap page">
       <Link to="/" className="back">&larr; Continue shopping</Link>
       <h1>Checkout</h1>
 
-      <form className="checkout" onSubmit={submit}>
+      <form className="checkout" onSubmit={submit} noValidate>
         <div className="checkout__form">
           <fieldset className="panel">
             <legend>Your details</legend>
-            <label className="field"><span>Full name</span><input required value={f.name} onChange={set("name")} autoComplete="name" /></label>
+            <div className="field"><label htmlFor="f-name">Full name</label><input {...a11y("name")} value={f.name} onChange={set("name")} autoComplete="name" />{err("name")}</div>
             <div className="field-row">
-              <label className="field"><span>Phone</span><input required type="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" placeholder="0803 000 0000" /></label>
-              <label className="field"><span>Email</span><input required type="email" value={f.email} onChange={set("email")} autoComplete="email" /></label>
+              <div className="field">
+                <label htmlFor="f-phone">Phone</label>
+                <input {...a11y("phone")} type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" placeholder="0803 123 4567" />
+                {err("phone")}
+              </div>
+              <div className="field">
+                <label htmlFor="f-email">Email</label>
+                <input {...a11y("email")} type="email" inputMode="email" value={f.email} onChange={set("email")} autoComplete="email" />
+                {errors.email ? err("email") : <small className="muted">For your Paystack receipt.</small>}
+              </div>
             </div>
-            <p className="muted small">We'll send your receipt and order updates here.</p>
+            <p className="muted small">We'll call or WhatsApp this number about your order.</p>
           </fieldset>
 
           <fieldset className="panel">
             <legend>Is this a gift?</legend>
             <div className="toggle">
-              <button type="button" className={!f.isGift ? "is-on" : ""} onClick={() => setF({ ...f, isGift: false })}>No, it's for me</button>
-              <button type="button" className={f.isGift ? "is-on" : ""} onClick={() => setF({ ...f, isGift: true })}>Yes, send it to someone</button>
+              <button type="button" aria-pressed={!f.isGift} className={!f.isGift ? "is-on" : ""} onClick={() => update({ isGift: false }, "recipientName", "recipientPhone")}>No, it's for me</button>
+              <button type="button" aria-pressed={f.isGift} className={f.isGift ? "is-on" : ""} onClick={() => update({ isGift: true })}>Yes, send it to someone</button>
             </div>
             {f.isGift && (
-              <div className="field-row">
-                <label className="field"><span>Recipient's name</span><input required value={f.recipientName} onChange={set("recipientName")} /></label>
-                <label className="field"><span>Recipient's phone</span><input required type="tel" value={f.recipientPhone} onChange={set("recipientPhone")} /></label>
-              </div>
+              <>
+                <div className="field-row">
+                  <div className="field"><label htmlFor="f-recipientName">Recipient's name</label><input {...a11y("recipientName")} value={f.recipientName} onChange={set("recipientName")} />{err("recipientName")}</div>
+                  <div className="field">
+                    <label htmlFor="f-recipientPhone">Recipient's phone</label>
+                    <input {...a11y("recipientPhone")} type="tel" inputMode="tel" value={f.recipientPhone} onChange={set("recipientPhone")} placeholder="0803 123 4567" />
+                    {err("recipientPhone")}
+                  </div>
+                </div>
+                <label className="check">
+                  <input type="checkbox" checked={f.surprise} onChange={(e) => update({ surprise: e.target.checked })} />
+                  <span>It's a surprise: call me to arrange it, not them</span>
+                </label>
+              </>
             )}
             <label className="field">
               <span>Message for the card <em className="muted">(optional)</em></span>
@@ -134,38 +243,49 @@ export function Checkout() {
           <fieldset className="panel">
             <legend>Delivery</legend>
             <div className="toggle">
-              <button type="button" className={isDelivery ? "is-on" : ""} onClick={() => setF({ ...f, fulfilment: "delivery" })}>Deliver it</button>
-              <button type="button" className={!isDelivery ? "is-on" : ""} onClick={() => setF({ ...f, fulfilment: "pickup" })}>I'll pick it up</button>
+              <button type="button" aria-pressed={isDelivery} className={isDelivery ? "is-on" : ""} onClick={() => update({ fulfilment: "delivery" })}>Deliver it</button>
+              <button type="button" aria-pressed={!isDelivery} className={!isDelivery ? "is-on" : ""} onClick={() => update({ fulfilment: "pickup" }, "pin", "address")}>I'll pick it up</button>
             </div>
 
             {isDelivery ? (
               <>
-                <div className="field">
+                <div className="field" id="f-pin" tabIndex={-1} aria-describedby={errors.pin ? "f-pin-err" : undefined}>
                   <span>{f.isGift ? "Where should we deliver it?" : "Where should we deliver?"}</span>
-                  <p className="muted small map-help">{MAP_HAS_SEARCH ? "Search for a place near you or tap the map, then drag the pin to the exact spot." : "Tap the map on the exact spot, then drag the pin if you need to."} Delivery is within {maxKm} km of our shop in Ife.</p>
+                  <p className="muted small map-help">{MAP_HAS_SEARCH ? "Search for a place near the address or tap the map, then drag the pin to the exact spot." : "Tap the map on the exact spot, then drag the pin if you need to."} We deliver within {maxKm} km of our shop in Ife.</p>
                   <MapPicker
                     center={pin ?? delivery.shop}
                     fixed={delivery.shop}
                     radiusKm={maxKm}
                     pin={pin}
                     pinLabel={f.isGift ? "Here" : "You"}
-                    onPin={(p) => { setPin(p); setError(""); }}
+                    onPin={placePin}
                   />
                   <div className="map-bar">
-                    <button type="button" className="btn btn--ghost btn--sm" onClick={useMyLocation} disabled={locating}>
-                      {locating ? "Finding you…" : "Use my current location"}
-                    </button>
+                    {/* A gift buyer is rarely standing at the recipient's door (or in Ife at all). */}
+                    {!f.isGift && (
+                      <button type="button" className="btn btn--ghost btn--sm" onClick={useMyLocation} disabled={locating}>
+                        {locating ? "Finding you…" : "Use my current location"}
+                      </button>
+                    )}
                     {km !== undefined && (
                       outOfRange
                         ? <span className="map-status map-status--bad">{km} km away: outside our delivery area</span>
                         : <span className="map-status">{km} km from our shop &middot; <strong>{naira(fee!)}</strong></span>
                     )}
                   </div>
+                  {outOfRange && (
+                    <div className="out-of-range">
+                      <button type="button" className="btn btn--ghost btn--sm" onClick={() => update({ fulfilment: "pickup" }, "pin", "address")}>Pick up instead</button>
+                      <span className="small">or <WhatsAppUs text="Hello, I'd like to arrange a delivery outside your area.">WhatsApp us to arrange it</WhatsAppUs></span>
+                    </div>
+                  )}
+                  {err("pin")}
                 </div>
-                <label className="field">
-                  <span>House number, street and area</span>
-                  <textarea required rows={2} value={f.address} onChange={set("address")} placeholder="e.g. 12 Adeyemi Street, Mayfair" />
-                </label>
+                <div className="field">
+                  <label htmlFor="f-address">Address or nearest landmark</label>
+                  <textarea {...a11y("address")} rows={2} value={f.address} onChange={set("address")} placeholder="e.g. 12 Adeyemi Street, Mayfair, or the blue gate after the central mosque" />
+                  {err("address")}
+                </div>
               </>
             ) : (
               <div className="pickup-note">
@@ -174,16 +294,58 @@ export function Checkout() {
               </div>
             )}
 
-            <label className="field date-field">
+            <div className="field date-field" id="f-date" tabIndex={-1}>
               <span>{isDelivery ? "Delivery date" : "Pickup date"}</span>
-              <input type="date" required min={earliest} value={f.date} onChange={set("date")} />
-              <small className="muted">
-                {f.date && f.date >= earliest
-                  ? longDate(f.date)
-                  : `Any day from ${longDate(earliest)}` + (delivery.noticeDays > 0 ? `. We need ${delivery.noticeDays === 1 ? "a day" : `${delivery.noticeDays} days`} to bake and pack your order.` : ".")}
-              </small>
+              <div className="day-chips" role="radiogroup" aria-label={isDelivery ? "Delivery date" : "Pickup date"}>
+                {quickDates.map((d) => (
+                  <button
+                    type="button"
+                    key={d}
+                    role="radio"
+                    aria-checked={f.date === d && !showCalendar}
+                    className={"chip" + (f.date === d && !showCalendar ? " is-on" : "")}
+                    onClick={() => update({ date: d, otherDate: false }, "date")}
+                  >
+                    <span>{dayName(d)}</span>
+                    <span className="chip__price">{dayMonth(d)}</span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={showCalendar}
+                  className={"chip" + (showCalendar ? " is-on" : "")}
+                  onClick={() => update({ otherDate: true, date: quickDates.includes(f.date) ? "" : f.date })}
+                >
+                  <span>Other date</span>
+                  <span className="chip__price">Calendar</span>
+                </button>
+              </div>
+              {showCalendar && (
+                <input
+                  type="date"
+                  aria-label={`Choose a ${kind} date`}
+                  min={earliest}
+                  max={latest}
+                  value={f.date}
+                  onChange={set("date")}
+                />
+              )}
+              {errors.date ? (
+                <small className="field-error" id="f-date-err">{errors.date}</small>
+              ) : (
+                <small className="muted">
+                  {f.date
+                    ? `${isDelivery ? "Delivery" : "Pickup"} on ${longDate(f.date)}.`
+                    : `Any day from ${longDate(earliest)}${latest ? ` to ${longDate(latest)}` : ""}.`}
+                  {delivery.noticeDays > 0 && ` We need ${delivery.noticeDays === 1 ? "a day" : `${delivery.noticeDays} days`} to bake and pack your order.`}
+                </small>
+              )}
+            </div>
+            <label className="field">
+              <span>{isDelivery ? "Anything else for the rider?" : "Anything we should know?"} <em className="muted">(optional)</em></span>
+              <input value={f.notes} onChange={set("notes")} placeholder={isDelivery ? "e.g. Call when you reach the junction" : "e.g. I'll come around 4pm"} />
             </label>
-            <label className="field"><span>Landmark or directions <em className="muted">(optional)</em></span><input value={f.notes} onChange={set("notes")} placeholder="Blue gate after the mosque, call on arrival…" /></label>
           </fieldset>
         </div>
 
@@ -203,9 +365,17 @@ export function Checkout() {
             <span>{!isDelivery ? "Free" : km === undefined ? <em className="muted">Place your pin</em> : outOfRange ? "—" : naira(deliveryFee)}</span>
           </div>
           <div className="sum-row sum-row--total"><span>Total</span><span>{naira(total)}</span></div>
-          {error && <p className="error small" role="alert">{error}</p>}
+          {formError && <p className="error small" role="alert">{formError}</p>}
+          {hasErrors && !formError && <p className="error small" role="alert">Please check the fields marked in red.</p>}
           <button className="btn btn--primary btn--block" type="submit">Pay {naira(total)}</button>
-          <p className="muted small center">Card, bank transfer, USSD or OPay</p>
+          <p className="pay-trust">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5z" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+            Secured by Paystack
+          </p>
+          <ul className="pay-methods" aria-label="Ways to pay">
+            <li>Card</li><li>Bank transfer</li><li>USSD</li><li>OPay</li>
+          </ul>
+          <p className="muted small pay-help">Debited but no confirmation? Don't pay again. <WhatsAppUs text="Hello, I was debited but didn't get an order confirmation.">WhatsApp us</WhatsAppUs> and we'll sort it out.</p>
         </aside>
       </form>
 

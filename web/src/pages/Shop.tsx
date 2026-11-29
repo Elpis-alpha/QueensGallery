@@ -2,8 +2,11 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { flyToCart } from "../components/cartFx";
 import { ProductArt } from "../components/Art";
 import type { Product } from "../data";
-import { longDate, naira, ordersClosed } from "../format";
+import { WhatsAppUs } from "../components/Contact";
+import { feeRange, longDate, naira, ordersClosed } from "../format";
 import { useStore } from "../store";
+
+const PEEK = 5;
 
 function ProductCard({ product, wide }: { product: Product; wide?: boolean }) {
   const { addToCart } = useStore();
@@ -48,10 +51,16 @@ function ProductCard({ product, wide }: { product: Product; wide?: boolean }) {
         )}
 
         {product.contents && (
-          <details className="contents">
-            <summary>What's inside ({product.contents.length} items)</summary>
-            <ul>{product.contents.map((c) => <li key={c}>{c}</li>)}</ul>
-          </details>
+          <>
+            {/* Buyers compare hampers by what's in them, so show the first few without a tap. */}
+            <ul className="peek" aria-label="Some of what's inside">
+              {product.contents.slice(0, PEEK).map((c) => <li key={c}>{c}</li>)}
+            </ul>
+            <details className="contents">
+              <summary>{product.contents.length > PEEK ? `See all ${product.contents.length} items` : "What's inside"}</summary>
+              <ul>{product.contents.map((c) => <li key={c}>{c}</li>)}</ul>
+            </details>
+          </>
         )}
 
         <div className="card__buy">
@@ -79,31 +88,39 @@ export function Shop() {
           <p className="eyebrow">Christmas 2026</p>
           <h1>Christmas with Queensgallery</h1>
           <p className="hero__lead">
-            Rich fruity Christmas cakes and generous hampers, baked and packed to order. Delivered to your door or theirs, anywhere in Ile-Ife.
+            Rich fruity Christmas cakes and generous hampers, baked to order and delivered to your door or theirs, anywhere in Ile-Ife.
           </p>
           <div className="hero__cta">
             <a className="btn btn--light" href="#Cakes" onClick={(e) => { e.preventDefault(); document.getElementById("Cakes")?.scrollIntoView({ behavior: "smooth" }); }}>Shop cakes</a>
             <a className="btn btn--outline-light" href="#Hampers" onClick={(e) => { e.preventDefault(); document.getElementById("Hampers")?.scrollIntoView({ behavior: "smooth" }); }}>Shop hampers</a>
           </div>
-          <p className="hero__note">
-            {!delivery.deadline
-              ? "Delivery anywhere in Ife, or pick up from our shop"
-              : ordersClosed(delivery.deadline)
-                ? `Orders closed on ${longDate(delivery.deadline)}`
-                : `Order by ${longDate(delivery.deadline)} for Christmas delivery in Ife`}
-          </p>
+          <div className="hero__notes">
+            {delivery.deadline && (
+              <p className="hero__note">
+                {ordersClosed(delivery.deadline)
+                  ? `Orders closed on ${longDate(delivery.deadline)}`
+                  : `Order by ${longDate(delivery.deadline)} for Christmas`}
+              </p>
+            )}
+            <p className="hero__note">Ife delivery {feeRange(delivery.bands.map((b) => b.fee))} &middot; free pickup</p>
+          </div>
         </div>
       </section>
 
       <section className="steps wrap">
-        <div><span className="steps__n">1</span><p><strong>Choose</strong> a cake or hamper</p></div>
-        <div><span className="steps__n">2</span><p><strong>Pay securely</strong> by card, transfer or OPay</p></div>
-        <div><span className="steps__n">3</span><p><strong>We deliver</strong> on the day you pick, with your card message</p></div>
+        <div><span className="steps__n">1</span><p><strong>Choose</strong><span className="steps__more"> a cake or hamper</span></p></div>
+        <div><span className="steps__n">2</span><p><strong>Pay securely</strong><span className="steps__more"> by card, transfer or OPay</span></p></div>
+        <div><span className="steps__n">3</span><p><strong>We deliver</strong><span className="steps__more"> on the day you pick, with your card message</span></p></div>
       </section>
 
       {groups.map((g) => (
         <section key={g.cat} id={g.cat} className="wrap shelf">
           <h2 className="shelf__title">{g.cat}</h2>
+          {g.cat === "Hampers" && (
+            <p className="bulk-note">
+              Ordering 5 or more for your office, church or department? <WhatsAppUs text="Hello, I'd like to order hampers in bulk.">WhatsApp us</WhatsAppUs> for bulk orders.
+            </p>
+          )}
           <div className="grid">{g.items.map((p) => <ProductCard key={p.id} product={p} wide={g.items.length === 1} />)}</div>
         </section>
       ))}

@@ -103,6 +103,15 @@ export interface DeliverySettings {
   bands: DeliveryBand[]; // sorted by upToKm; beyond the last band = we don't deliver there
   noticeDays: number; // customers pick any delivery or pickup date at least this many days ahead (0 = today)
   deadline?: string; // last day to order; unset = always taking orders
+  lastDate?: string; // last delivery or pickup day; unset = no limit
+  contact: ShopContact;
+}
+
+// Shown on the shop (footer, confirmation, WhatsApp buttons). Phones are stored as +234…
+export interface ShopContact {
+  whatsapp?: string;
+  phone?: string;
+  instagram?: string; // handle without @
 }
 
 export const DEFAULT_DELIVERY: DeliverySettings = {
@@ -118,9 +127,11 @@ export const DEFAULT_DELIVERY: DeliverySettings = {
   ],
   noticeDays: 1,
   deadline: "2026-12-20",
+  contact: {}, // the owner hasn't sent her numbers yet
 };
 
-export type OrderStatus = "Paid" | "Out for delivery" | "Delivered" | "Cancelled";
+// Delivery orders: Paid → Out for delivery → Delivered. Pickup orders: Paid → Ready for pickup → Collected.
+export type OrderStatus = "Paid" | "Out for delivery" | "Delivered" | "Ready for pickup" | "Collected" | "Cancelled";
 
 export interface OrderItem {
   productId: string;
@@ -141,6 +152,7 @@ export interface Order {
   customer: { name: string; phone: string; email: string };
   isGift: boolean;
   recipient?: { name: string; phone: string };
+  surprise?: boolean; // gift: call the buyer, not the recipient
   cardMessage?: string;
   fulfilment: "delivery" | "pickup";
   location?: LatLng; // the customer's pin
@@ -180,7 +192,7 @@ export const SAMPLE_ORDERS: Order[] = [
     subtotal: 48000,
     deliveryFee: 0,
     total: 48000,
-    status: "Out for delivery",
+    status: "Ready for pickup",
     customer: { name: "Tunde Adeyemi", phone: "0905 555 0110", email: "tunde@example.com" },
     isGift: false,
     fulfilment: "pickup",

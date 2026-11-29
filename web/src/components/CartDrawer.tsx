@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { naira } from "../format";
+import { useLocation, useNavigate } from "react-router-dom";
+import { feeRange, naira } from "../format";
 import { useCartDetails, useStore } from "../store";
 import { ProductArt } from "./Art";
 
@@ -15,9 +15,15 @@ export function QtyStepper({ value, onChange, label }: { value: number; onChange
 }
 
 export function CartDrawer() {
-  const { cartOpen, setCartOpen, setQty } = useStore();
+  const { cartOpen, setCartOpen, setQty, delivery } = useStore();
   const { lines, subtotal } = useCartDetails();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // Any page change (back button included) closes the drawer.
+  useEffect(() => {
+    setCartOpen(false);
+  }, [pathname, setCartOpen]);
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -58,7 +64,7 @@ export function CartDrawer() {
             </ul>
             <div className="drawer__foot">
               <div className="sum-row"><span>Subtotal</span><strong>{naira(subtotal)}</strong></div>
-              <p className="muted small">Delivery is added at checkout.</p>
+              <p className="muted small">Delivery in Ife: {feeRange(delivery.bands.map((b) => b.fee))} by distance, added at checkout. Pickup is free.</p>
               <button
                 className="btn btn--primary btn--block"
                 onClick={() => { setCartOpen(false); navigate("/checkout"); }}

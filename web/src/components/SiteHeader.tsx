@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useCartDetails, useStore } from "../store";
+import { mapsLink } from "../geo";
+import { ContactLines } from "./Contact";
 
 export function DemoBanner() {
   return (
@@ -91,12 +93,17 @@ export function AddedToast() {
 }
 
 export function SiteFooter() {
+  const { delivery } = useStore();
   return (
     <footer className="site-footer">
       <div className="wrap">
         <p className="brand__name">Queensgallery</p>
         <p>Homemade cakes and Christmas hampers, baked to order.</p>
-        <p className="muted">Questions about an order? Call or WhatsApp us. (Contact details to come.)</p>
+        <ContactLines />
+        <p className="muted small">
+          Our shop: {delivery.pickupAddress}.{" "}
+          <a href={mapsLink(delivery.shop)} target="_blank" rel="noreferrer">Open in Google Maps</a>
+        </p>
       </div>
     </footer>
   );

@@ -1,6 +1,6 @@
 import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { CartDrawer } from "./components/CartDrawer";
 import { AddedToast, CartFab, DemoBanner, SiteFooter, SiteHeader } from "./components/SiteHeader";
 import { Checkout } from "./pages/Checkout";
@@ -52,7 +52,8 @@ createRoot(document.getElementById("root")!).render(
             <Route path="orders" element={<AdminOrders />} />
             <Route path="orders/:ref" element={<AdminOrderDetail />} />
             <Route path="products" element={<AdminProducts />} />
-            <Route path="delivery" element={<AdminDelivery />} />
+            <Route path="settings" element={<AdminDelivery />} />
+            <Route path="delivery" element={<Navigate to="/admin/settings" replace />} />
           </Route>
         </Routes>
       </HashRouter>

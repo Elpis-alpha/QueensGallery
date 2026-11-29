@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import type { OrderStatus } from "../../data";
+import type { Order, OrderStatus } from "../../data";
 import { dateTime, longDate, naira, paystackFee } from "../../format";
 import { mapsLink } from "../../geo";
+import { displayPhone, waLink, waShare } from "../../phone";
 import { useStore } from "../../store";
 
-const FILTERS: (OrderStatus | "All")[] = ["All", "Paid", "Out for delivery", "Delivered", "Cancelled"];
+const FILTERS: (OrderStatus | "All")[] = ["All", "Paid", "Out for delivery", "Ready for pickup", "Delivered", "Collected", "Cancelled"];
+const OPEN: OrderStatus[] = ["Paid", "Out for delivery", "Ready for pickup"];
 const statusClass = (s: OrderStatus) => "status status--" + s.toLowerCase().replace(/ /g, "-");
 const where = (o: { fulfilment: string; distanceKm?: number }) =>
   o.fulfilment === "delivery" ? `Delivery, ${o.distanceKm ?? "?"} km` : "Pickup";
@@ -30,7 +32,7 @@ export function AdminOrders() {
 
       <div className="stats">
         <div className="stat"><span className="stat__label">Orders</span><span className="stat__value">{live.length}</span></div>
-        <div className="stat"><span className="stat__label">To deliver</span><span className="stat__value">{orders.filter((o) => o.status === "Paid" || o.status === "Out for delivery").length}</span></div>
+        <div className="stat"><span className="stat__label">Still to do</span><span className="stat__value">{orders.filter((o) => OPEN.includes(o.status)).length}</span></div>
         <div className="stat"><span className="stat__label">Takings</span><span className="stat__value">{naira(takings)}</span></div>
         <div className="stat"><span className="stat__label">After Paystack fees (est.)</span><span className="stat__value">{naira(takings - fees)}</span></div>
       </div>
@@ -55,7 +57,7 @@ export function AdminOrders() {
               {shown.map((o) => (
                 <tr key={o.ref} onClick={() => navigate(`/admin/orders/${o.ref}`)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && navigate(`/admin/orders/${o.ref}`)}>
                   <td><strong>{o.ref}</strong><span className="muted small block">{dateTime(o.createdAt)}</span></td>
-                  <td>{o.customer.name}<span className="muted small block">{o.customer.phone}</span></td>
+                  <td>{o.customer.name}<span className="muted small block">{displayPhone(o.customer.phone)}</span></td>
                   <td className="orders__items">{itemSummary(o.items)}</td>
                   <td>{longDate(o.date)}<span className="muted small block">{where(o)}</span></td>
                   <td className="num">{naira(o.total)}</td>
@@ -89,10 +91,30 @@ export function AdminOrders() {
   );
 }
 
-const NEXT: Partial<Record<OrderStatus, { label: string; to: OrderStatus }>> = {
-  Paid: { label: "Mark out for delivery", to: "Out for delivery" },
-  "Out for delivery": { label: "Mark delivered", to: "Delivered" },
+// The next step depends on how the order leaves the shop.
+const nextStep = (o: Order): { label: string; to: OrderStatus } | undefined => {
+  if (o.fulfilment === "pickup") {
+    if (o.status === "Paid") return { label: "Mark ready for pickup", to: "Ready for pickup" };
+    if (o.status === "Ready for pickup") return { label: "Mark collected", to: "Collected" };
+    return undefined;
+  }
+  if (o.status === "Paid") return { label: "Mark out for delivery", to: "Out for delivery" };
+  if (o.status === "Out for delivery") return { label: "Mark delivered", to: "Delivered" };
+  return undefined;
 };
+
+// Everything the rider needs, in one WhatsApp message the owner forwards.
+const riderMessage = (o: Order) =>
+  [
+    `Delivery ${o.ref}, ${longDate(o.date)}`,
+    `To: ${o.isGift && o.recipient ? `${o.recipient.name}, ${displayPhone(o.recipient.phone)}` : `${o.customer.name}, ${displayPhone(o.customer.phone)}`}`,
+    o.surprise ? `Surprise: call ${o.customer.name} on ${displayPhone(o.customer.phone)} first, not the recipient` : "",
+    `Address: ${o.address ?? ""}`,
+    o.notes ? `Note: ${o.notes}` : "",
+    o.location ? `Pin: ${mapsLink(o.location)}` : "",
+    `Items: ${itemSummary(o.items)}`,
+    o.cardMessage ? `Card: "${o.cardMessage}"` : "",
+  ].filter(Boolean).join("\n");
 
 export function AdminOrderDetail() {
   const { ref } = useParams();
@@ -100,7 +122,9 @@ export function AdminOrderDetail() {
   const o = orders.find((x) => x.ref === ref);
 
   if (!o) return <p>Order not found. <Link to="/admin/orders">Back to orders</Link></p>;
-  const next = NEXT[o.status];
+  const next = nextStep(o);
+  const waCustomer = waLink(o.customer.phone, `Hello ${o.customer.name.split(" ")[0]}, it's Queensgallery about your order ${o.ref}.`);
+  const waRecipient = o.recipient ? waLink(o.recipient.phone, `Hello ${o.recipient.name.split(" ")[0]}, it's Queensgallery. We have a delivery for you.`) : null;
   const fee = paystackFee(o.total);
 
   return (
@@ -136,13 +160,16 @@ export function AdminOrderDetail() {
           <dl className="facts">
             <dt>Date</dt><dd>{longDate(o.date)}</dd>
             {o.fulfilment === "delivery" && (<><dt>Address</dt><dd>{o.address}</dd><dt>Distance</dt><dd>{o.distanceKm} km from the shop</dd></>)}
-            {o.notes && (<><dt>Landmark</dt><dd>{o.notes}</dd></>)}
+            {o.notes && (<><dt>Note</dt><dd>{o.notes}</dd></>)}
           </dl>
-          {o.location && (
-            <a className="btn btn--ghost btn--sm maps-btn" href={mapsLink(o.location)} target="_blank" rel="noreferrer">
-              Open the pin in Google Maps &#8599;
-            </a>
-          )}
+          <div className="detail-actions">
+            {o.location && (
+              <a className="btn btn--ghost btn--sm" href={mapsLink(o.location)} target="_blank" rel="noreferrer">Open the pin in Google Maps &#8599;</a>
+            )}
+            {o.fulfilment === "delivery" && (
+              <a className="btn btn--ghost btn--sm" href={waShare(riderMessage(o))} target="_blank" rel="noreferrer">Send to rider on WhatsApp</a>
+            )}
+          </div>
           {o.cardMessage && (
             <div className="card-msg">
               <span className="eyebrow">Card message</span>
@@ -154,8 +181,21 @@ export function AdminOrderDetail() {
         <section className="panel">
           <h2>People</h2>
           <dl className="facts">
-            <dt>Ordered by</dt><dd>{o.customer.name}<br /><a href={`tel:${o.customer.phone}`}>{o.customer.phone}</a><br /><span className="muted">{o.customer.email}</span></dd>
-            {o.isGift && o.recipient && (<><dt>Gift for</dt><dd>{o.recipient.name}<br /><a href={`tel:${o.recipient.phone}`}>{o.recipient.phone}</a></dd></>)}
+            <dt>Ordered by</dt>
+            <dd>
+              {o.customer.name}<br /><a href={`tel:${o.customer.phone}`}>{displayPhone(o.customer.phone)}</a><br /><span className="muted">{o.customer.email}</span>
+              {waCustomer && <><br /><a className="wa-link" href={waCustomer} target="_blank" rel="noreferrer">WhatsApp customer</a></>}
+            </dd>
+            {o.isGift && o.recipient && (
+              <>
+                <dt>Gift for</dt>
+                <dd>
+                  {o.recipient.name}<br /><a href={`tel:${o.recipient.phone}`}>{displayPhone(o.recipient.phone)}</a>
+                  {waRecipient && <><br /><a className="wa-link" href={waRecipient} target="_blank" rel="noreferrer">WhatsApp recipient</a></>}
+                  {o.surprise && <p className="surprise">It's a surprise: arrange delivery with the buyer, not the recipient.</p>}
+                </dd>
+              </>
+            )}
             <dt>Placed</dt><dd>{dateTime(o.createdAt)}</dd>
           </dl>
         </section>

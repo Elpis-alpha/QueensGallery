@@ -7,8 +7,8 @@ import {
 // Demo-only state, kept in the browser so an order placed in the shop shows up in the admin.
 // Bump the version when a shape changes so old browsers start from the new samples.
 const KEYS = {
-  products: "qg.v4.products", orders: "qg.v4.orders", cart: "qg.v4.cart",
-  delivery: "qg.v4.delivery", admin: "qg.v4.admin",
+  products: "qg.v5.products", orders: "qg.v5.orders", cart: "qg.v5.cart",
+  delivery: "qg.v5.delivery", admin: "qg.v5.admin",
 };
 
 function load<T>(key: string, fallback: T, storage: () => Storage = () => localStorage): T {
