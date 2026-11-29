@@ -31,7 +31,13 @@ Sent after she saw the demo (she said she loves it: "soooo nice and beautiful").
 - `docs/Assets/`: logo (wordmark and stacked wordmark), logomark, brand pattern and letterhead, as SVG, PNG, PDF, AI and EPS.
 - `docs/WhatsApp Image 2026-11-29 at 11.51.40.jpeg`: her Christmas 2026 flier, with prices, hamper contents, contact details and product photos.
 
+## New look: proposal and build plan (29 Nov 2026)
+
+`docs/ui-proposal/` holds the proposed direction for replacing the UI: a working mock-up (`mock/index.html`; the client's copy is at https://claude.ai/artifact/PLLX74P2zrY9zAj72ydGhE), the design spec, and a staged build plan with review gates for Sonnet (build) and Opus (review). Start at its `README.md`. Not built yet. Points the user set: brand first with Christmas as a removable season layer; ease of use for shoppers comes before visual effect; good animations and transitions; Raffin (her heading font) is in `web/src/assets/fonts/` and its licence is still to be bought; product photos are Unsplash stand-ins until hers arrive. Neither Raffin nor Aileron has a ₦ sign, so the plan loads Inter for that one job.
+
 ## Earlier visual review
+
+Superseded by `docs/ui-proposal/`.
 
 `docs/design/` is a visual review made on 29 Nov 2026, before the brand material above arrived, so it doesn't use her brand. Anyone doing their own design pass may want to form a view from her material first and read it afterwards. For this user, "UI" means visual beauty, not UX.
 

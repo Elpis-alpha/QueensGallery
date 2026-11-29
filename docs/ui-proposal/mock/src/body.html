@@ -1,0 +1,430 @@
+<div class="proto">
+  <div class="wrap proto__in">
+    <span class="proto__name">Queens Gallery, proposed look</span>
+    <nav class="proto__tabs" aria-label="Screens in this preview">
+      <a href="#shop">Shop</a>
+      <a href="#checkout">Checkout</a>
+      <a href="#confirmed">Order confirmed</a>
+      <a href="#orders">Your orders page</a>
+      <a href="#blocks">Building blocks</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ====================== SHOP ====================== -->
+<div class="view" id="v-shop">
+  <div class="season"><div class="wrap season__in"><span>Christmas orders close <strong>Sun 20 Dec</strong></span><span>Delivery across Ile-Ife, or free pickup</span></div></div>
+  <header class="head">
+    <div class="wrap head__in">
+      <a class="head__logo" href="#shop" aria-label="Queens Gallery, home">{{WORDMARK}}</a>
+      <nav class="head__nav">
+        <a href="#cakes" data-scroll>Cakes</a>
+        <a href="#hampers" data-scroll>Hampers</a>
+        <a href="#find" data-scroll>Find us</a>
+        <button class="cart-btn" data-open-cart><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l-1.1 11a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>Cart <span class="count" data-count hidden>0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero pat on-dark" id="hero">
+      <div class="wrap hero__in">
+        <div class="hero__text">
+          <p class="script hero__script rise" style="--i:0">Christmas with Queensgallery</p>
+          <h1 class="rise" style="--i:1">An edible masterpiece for your table.</h1>
+          <p class="hero__lead rise" style="--i:2">Rich fruity Christmas cakes and generous hampers, baked to order in Ile-Ife and delivered to your door or theirs.</p>
+          <div class="hero__cta rise" style="--i:3">
+            <a class="btn btn--yellow" href="#cakes" data-scroll>Shop cakes</a>
+            <a class="btn btn--line-light" href="#hampers" data-scroll>Shop hampers</a>
+          </div>
+          <dl class="hero__facts rise" style="--i:4">
+            <div><dt>Order by</dt><dd>Sun 20 Dec</dd></div>
+            <div><dt>Delivery in Ife</dt><dd class="num">₦1,000 to ₦3,500</dd></div>
+            <div><dt>Pickup</dt><dd>Free</dd></div>
+          </dl>
+        </div>
+        <div class="hero__art">
+          <div class="tondo"><img id="turn" src="img/cake-round.webp" alt="A round fruit cake seen from above, its top covered in nuts and glazed fruit" width="1000" height="1000"></div>
+          <a class="label label--mini hero__label rise" style="--i:6" href="#cakes" data-scroll><b>Rich Fruity Christmas Cake</b><span class="num">Loaf, 6 inch or 8 inch, from ₦10,000</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps wrap" aria-label="How ordering works">
+      <ol>
+        <li><span class="steps__n">1</span><p><b>Choose</b> a cake or hamper</p></li>
+        <li><span class="steps__n">2</span><p><b>Pay securely</b> by card, transfer or OPay</p></li>
+        <li><span class="steps__n">3</span><p><b>We bake and deliver</b> on the day you pick</p></li>
+      </ol>
+    </section>
+
+    <section class="sec wrap" id="cakes">
+      <div class="sec__head">
+        <h2>The Christmas cake</h2>
+        <p>One recipe, three sizes, baked the week you order.</p>
+      </div>
+      <div class="exhibit">
+        <div class="stage pat hang" style="--tilt:-1.6deg">
+          <div class="stage__piece" id="piece" style="--w:76%">
+            <div class="dim"><span id="dim">8 inches across</span></div>
+            <div class="tondo"><img id="pieceImg" src="img/cake-round.webp" alt="Rich Fruity Christmas Cake, 8 inch round" width="1000" height="1000"></div>
+          </div>
+        </div>
+        <div class="placard">
+          <h3>Rich Fruity Christmas Cake</h3>
+          <p class="placard__medium">Dark, moist and generously fruited. Baked to order for your Christmas table.</p>
+          <div class="sizes" role="radiogroup" aria-label="Size">
+            <button class="size" role="radio" aria-checked="false" data-size="loaf"><span class="size__shape"><i style="width:36px;height:19px;border-radius:6px"></i></span><b>Loaf</b><span class="num">₦10,000</span></button>
+            <button class="size" role="radio" aria-checked="false" data-size="6in"><span class="size__shape"><i style="width:30px;height:30px"></i></span><b>6″ round</b><span class="num">₦20,000</span></button>
+            <button class="size" role="radio" aria-checked="true" data-size="8in"><span class="size__shape"><i style="width:40px;height:40px"></i></span><b>8″ round</b><span class="num">₦28,000</span></button>
+          </div>
+          <div class="buy">
+            <span class="price num" aria-live="polite"><span class="price__roll" id="cakePrice"><span class="naira">₦</span>28,000</span></span>
+            <button class="btn btn--maroon" data-add="cake">Add to cart</button>
+          </div>
+          <p class="small muted">You choose the delivery or pickup day at checkout.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec--hampers" id="hampers">
+      <div class="wrap">
+        <div class="sec__head">
+          <h2>Hampers, packed for giving</h2>
+          <p>A Christmas pantry with our fruit cake at its heart, wrapped and finished with a bow.</p>
+        </div>
+        <div class="hampers">
+          <article class="hamper">
+            <div class="arch hang" style="--tilt:1.8deg"><img src="img/hamper-family.webp" alt="A gift hamper wrapped in cellophane and tied with ribbon" loading="lazy"><span class="arch__tag">16 items inside</span></div>
+            <div class="hamper__body">
+              <h3>Santa 4 Family</h3>
+              <p>Our biggest hamper: a full Christmas pantry with an 8″ fruit cake at its heart.</p>
+              <p class="hamper__inside">8″ rich fruity Christmas cake, 2L vegetable oil, 5kg Golden Sella Basmati rice, 3 Golden Penny spaghetti, Quick oats and 11 more.</p>
+              <div><button class="link" data-inside aria-expanded="false">See all 16 items</button></div>
+              <div class="inside"><div><ul><li>8″ rich fruity Christmas cake</li><li>2L vegetable oil</li><li>5kg Golden Sella Basmati rice</li><li>3 Golden Penny spaghetti</li><li>Quick oats</li><li>Cornflakes</li><li>Custard</li><li>Peak milk</li><li>Milo</li><li>Blue Band butter</li><li>Honey</li><li>Wine</li><li>Fruit juice</li><li>2 Maryland cookies</li><li>2 crackers</li><li>Complimentary cards</li></ul></div></div>
+              <div class="buy"><span class="price num"><span class="naira">₦</span>150,000</span><button class="btn btn--maroon" data-add="family">Add to cart</button></div>
+            </div>
+          </article>
+          <article class="hamper">
+            <div class="arch hang" style="--tilt:-1.8deg"><img src="img/hamper-friends.webp" alt="A wicker gift basket filled with treats" loading="lazy"><span class="arch__tag">12 items inside</span></div>
+            <div class="hamper__body">
+              <h3>Santa 4 Friends</h3>
+              <p>A thoughtful gift for friends and colleagues, with a loaf of our Christmas cake.</p>
+              <p class="hamper__inside">Rich fruity Christmas cake (loaf), 2kg Golden Sella rice, 2 spaghetti, Cornflakes, Dano milk and 7 more.</p>
+              <div><button class="link" data-inside aria-expanded="false">See all 12 items</button></div>
+              <div class="inside"><div><ul><li>Rich fruity Christmas cake (loaf)</li><li>2kg Golden Sella rice</li><li>2 spaghetti</li><li>Cornflakes</li><li>Dano milk</li><li>Milo</li><li>Honey</li><li>Blue Band butter</li><li>Cookies</li><li>Pringles</li><li>Ceres wine</li><li>Complimentary card</li></ul></div></div>
+              <div class="buy"><span class="price num"><span class="naira">₦</span>75,000</span><button class="btn btn--maroon" data-add="friends">Add to cart</button></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bulk pat">
+      <div class="wrap bulk__in">
+        <h3>Ordering five or more for your office, church or department?</h3>
+        <a class="btn btn--maroon" href="https://wa.me/2348151645058" target="_blank" rel="noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.3l-.3-.2-2.9.8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.800ZM8.500 7.300c-.2 0-.5 0-.7.300-.3.300-1 1-1 2.300s1 2.700 1.200 2.900c.1.200 2 3.100 4.900 4.300 2.400 1 2.900.800 3.400.700.500 0 1.700-.700 1.900-1.300.200-.700.200-1.200.200-1.300-.1-.200-.300-.200-.600-.400l-1.900-.900c-.300-.100-.500-.200-.700.100l-.900 1.100c-.200.200-.300.200-.600.100-.300-.200-1.200-.500-2.300-1.400-.800-.800-1.400-1.700-1.600-2-.200-.300 0-.400.100-.600l.400-.500.300-.500v-.500l-.900-2.100c-.200-.500-.400-.500-.600-.500Z"/></svg>WhatsApp us for bulk orders</a>
+      </div>
+    </section>
+
+    <section class="sec wrap">
+      <div class="gift">
+        <div class="gift__copy">
+          <h2>Sending it to someone?<br>We write the card.</h2>
+          <p>Tell us who it is for and what to say. We deliver it to their door. If it is a surprise, we call you to arrange it, not them.</p>
+          <a class="btn btn--line" href="#hampers" data-scroll>Choose a gift</a>
+        </div>
+        <div class="gift__art pat seen">
+          <div class="note hang" style="--tilt:-7deg">
+            <p class="note__msg write">Merry Christmas, Mummy. With love from all of us in Lagos.</p>
+            <div class="note__foot"><span>Your message, on a card in the box</span>{{MARK}}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec--year">
+      <div class="wrap">
+        <div class="sec__head">
+          <h2>In the kitchen all year</h2>
+          <p>Breakfasts, small chops, cakes and desserts. These are not in the online shop yet, so order them on WhatsApp.</p>
+        </div>
+        <div class="year">
+          <figure><div class="tondo"><img src="img/waffle.webp" alt="A golden waffle on a white plate" loading="lazy"></div><figcaption><b>Breakfasts</b><span>Fresh in the morning</span></figcaption></figure>
+          <figure><div class="tondo"><img src="img/puff.webp" alt="A bowl of puff-puff" loading="lazy"></div><figcaption><b>Small chops</b><span>For parties and meetings</span></figcaption></figure>
+          <figure><div class="tondo"><img src="img/cake-side.webp" alt="A whole fruit cake on a wooden board" loading="lazy"></div><figcaption><b>Cakes and desserts</b><span>Made to order</span></figcaption></figure>
+        </div>
+        <div class="year__cta"><a class="btn btn--line" href="https://wa.me/2348151645058" target="_blank" rel="noreferrer">Ask on WhatsApp</a></div>
+      </div>
+    </section>
+
+    <section class="find pat on-dark" id="find">
+      <div class="wrap find__in">
+        <div>
+          <h2>Find us in Ile-Ife</h2>
+          <p>Collect your order from our kitchen, or have it delivered within 15 km. We bake to order, so tell us your day at checkout.</p>
+        </div>
+        <dl class="find__list">
+          <div><dt>Pickup</dt><dd>Beside Ajibabs Autos &amp; Gadgets, opposite My Car Wash, Ibadan–Ife Road, before the new Diganga Hostel. <a href="https://www.google.com/maps?q=7.496556,4.518722" target="_blank" rel="noreferrer">Open in Google Maps</a></dd></div>
+          <div><dt>WhatsApp</dt><dd class="num">0815 164 5058</dd></div>
+          <div><dt>Instagram</dt><dd>@queensgallery_cake</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot pat on-dark">
+    <div class="wrap foot__in">
+      <div class="foot__mark">{{STACKED}}</div>
+      <p class="script foot__script">An edible masterpiece.</p>
+      <div class="foot__base"><span>Queens Gallery, Ile-Ife. Baked to order.</span><span>Photos are stand-ins from Unsplash until yours are in.</span></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ====================== CHECKOUT ====================== -->
+<div class="view" id="v-checkout">
+  <header class="head">
+    <div class="wrap head__in">
+      <a class="head__logo" href="#shop" aria-label="Queens Gallery, home">{{WORDMARK}}</a>
+      <span class="trust"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5z"/></svg>Secure checkout</span>
+    </div>
+  </header>
+  <main class="wrap page">
+    <div class="page__head">
+      <a class="link small" href="#shop">Continue shopping</a>
+      <h1 style="font-size:clamp(2.3rem,1.6rem + 3vw,3.6rem)">Checkout</h1>
+    </div>
+    <form class="checkout" id="checkoutForm" novalidate>
+      <div>
+        <section class="panel">
+          <div class="panel__title"><span>1</span><h3>Your details</h3></div>
+          <label class="field" for="c-name">Full name<input id="c-name" value="Adaeze Okafor" autocomplete="name"></label>
+          <div class="grid2">
+            <label class="field" for="c-phone">Phone<input id="c-phone" type="tel" value="0803 555 0142" autocomplete="tel"><small>We call or WhatsApp this number about your order.</small></label>
+            <label class="field" for="c-email">Email<input id="c-email" type="email" value="adaeze@example.com" autocomplete="email"><small>For your Paystack receipt.</small></label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__title"><span>2</span><h3>Is this a gift?</h3></div>
+          <div class="seg" id="giftSeg" data-on="1">
+            <button type="button" aria-pressed="false" data-v="0">No, it is for me</button>
+            <button type="button" aria-pressed="true" data-v="1">Yes, send it to someone</button>
+          </div>
+          <div class="reveal is-open" id="giftFields"><div>
+            <div class="grid2">
+              <label class="field" for="c-rname">Recipient's name<input id="c-rname" value="Mrs. Funmi Bello"></label>
+              <label class="field" for="c-rphone">Recipient's phone<input id="c-rphone" type="tel" value="0812 555 0199"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="c-surprise"><span>It is a surprise: call me to arrange it, not them</span></label>
+          </div></div>
+          <div class="cardwrite">
+            <label class="field" for="c-msg">Message for the card<textarea id="c-msg" rows="4" maxlength="200">Merry Christmas from all of us at Okafor &amp; Co. Thank you for a wonderful year!</textarea><small><span id="c-left">120</span> characters left</small></label>
+            <div class="note" aria-hidden="true"><p class="note__msg" id="c-preview"></p><div class="note__foot"><span>How your card will read</span>{{MARK}}</div></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__title"><span>3</span><h3>Delivery</h3></div>
+          <div class="seg" id="shipSeg" data-on="0">
+            <button type="button" aria-pressed="true" data-v="0">Deliver it</button>
+            <button type="button" aria-pressed="false" data-v="1">I will pick it up</button>
+          </div>
+          <div class="reveal is-open" id="shipFields"><div>
+            <div class="field"><span>Where should we deliver it?</span><small>Search for a place or tap the map, then drag the pin to the exact spot.</small></div>
+            <div class="map">
+              <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map with the shop and the delivery pin">
+                <rect width="640" height="360" fill="#efe6da"/>
+                <path d="M-20 250C120 210 220 260 330 200S560 90 680 110" stroke="#fffaf4" stroke-width="20" fill="none"/>
+                <path d="M120 -20C150 90 110 190 190 380M430 -20C400 110 470 200 440 380M-20 90C160 120 380 60 680 20" stroke="#fffaf4" stroke-width="9" fill="none"/>
+                <path d="M40 330C90 300 170 320 210 300M500 300l110-40M260 60l90 30" stroke="#fffaf4" stroke-width="5" fill="none"/>
+                <rect x="250" y="250" width="110" height="70" rx="12" fill="#caf7e2" opacity=".7"/>
+                <circle cx="205" cy="225" r="180" fill="#386150" opacity=".07" stroke="#386150" stroke-opacity=".5" stroke-dasharray="3 7"/>
+                <path class="route" d="M205 225L452 138" stroke="#532029" stroke-width="2" fill="none"/>
+                <g transform="translate(205 225)"><circle r="17" fill="#386150" stroke="#fffaf4" stroke-width="3"/><text y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#fffaf4" font-family="Aileron, sans-serif">Shop</text></g>
+                <g transform="translate(452 138)"><g class="pin-drop"><path d="M0 0C-14-18-20-27-20-37a20 20 0 1 1 40 0C20-27 14-18 0 0Z" fill="#532029" stroke="#fffaf4" stroke-width="3"/><circle cy="-37" r="7" fill="#fffd98"/></g></g>
+              </svg>
+              <span class="map__note">Google Maps goes here on the live site</span>
+            </div>
+            <div class="mapbar"><span class="chip-ok num"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12.5 4.500 4.500L19 7.500"/></svg>4.2 km from our shop, ₦1,500 delivery</span></div>
+            <label class="field" for="c-addr">Address or nearest landmark<textarea id="c-addr" rows="2">12 Adeyemi Street, Mayfair. Blue gate after the mosque.</textarea></label>
+          </div></div>
+          <div class="field"><span id="dateLabel">Delivery date</span>
+            <div class="days" role="radiogroup" aria-labelledby="dateLabel">
+              <button type="button" class="day" role="radio" aria-checked="false"><b>Tomorrow</b><span>30 Nov</span></button>
+              <button type="button" class="day" role="radio" aria-checked="false"><b>Tue</b><span>1 Dec</span></button>
+              <button type="button" class="day" role="radio" aria-checked="true"><b>Wed</b><span>2 Dec</span></button>
+              <button type="button" class="day" role="radio" aria-checked="false"><b>Thu</b><span>3 Dec</span></button>
+              <button type="button" class="day" role="radio" aria-checked="false"><b>Other date</b><span>Calendar</span></button>
+            </div>
+            <small>We need a day to bake and pack your order.</small>
+          </div>
+        </section>
+      </div>
+
+      <aside class="summary" aria-label="Order summary">
+        <h3>Your order</h3>
+        <ul id="sumLines"></ul>
+        <div class="rule"></div>
+        <div class="row"><span>Subtotal</span><span class="num" id="sumSub"></span></div>
+        <div class="row"><span id="sumShipLabel">Delivery (4.2 km)</span><span class="num" id="sumShip">₦1,500</span></div>
+        <div class="row row--total"><span>Total</span><span class="num" id="sumTotal"></span></div>
+        <button class="btn btn--maroon btn--block" type="submit" id="payBtn">Pay</button>
+        <p class="trust"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5z"/></svg>Secured by Paystack</p>
+        <ul class="methods" aria-label="Ways to pay"><li>Card</li><li>Bank transfer</li><li>USSD</li><li>OPay</li></ul>
+        <p class="small muted" style="text-align:center">Debited but no confirmation? Do not pay again. WhatsApp us and we will sort it out.</p>
+      </aside>
+    </form>
+  </main>
+</div>
+
+<!-- ====================== CONFIRMED ====================== -->
+<div class="view" id="v-confirmed">
+  <header class="head"><div class="wrap head__in"><a class="head__logo" href="#shop" aria-label="Queens Gallery, home">{{WORDMARK}}</a></div></header>
+  <main>
+    <section class="thanks pat on-dark">
+      <div class="wrap thanks__in">
+        <div>
+          <p class="script hero__script rise" style="--i:0">Paid and confirmed</p>
+          <h1 class="rise" style="--i:1">Thank you, Adaeze.</h1>
+          <p class="rise" style="--i:2">Your receipt is on its way to adaeze@example.com. We will call or WhatsApp you on 0803 555 0142.</p>
+        </div>
+        <div class="seal" aria-hidden="true">
+          <svg class="ring" viewBox="0 0 100 100"><defs><path id="ringPath" d="M50 50m-41 0a41 41 0 1 1 82 0a41 41 0 1 1-82 0"/></defs><text><textPath href="#ringPath" textLength="250" lengthAdjust="spacing">PAID · QUEENS GALLERY · ILE-IFE · PAID · BAKED TO ORDER ·</textPath></text></svg>
+          <span class="mark">{{MARK}}</span>
+        </div>
+      </div>
+    </section>
+    <div class="wrap receipt">
+      <section class="ticket rise" style="--i:3">
+        <div class="ticket__ref"><span class="muted">Order number</span><b class="num">QG-24817</b></div>
+        <div class="summary" style="position:static;box-shadow:none;border:0;padding:0;background:none">
+          <ul><li><img src="img/hamper-family.webp" alt=""><span>1 × Santa 4 Family</span><span class="num">₦150,000</span></li></ul>
+          <div class="rule"></div>
+          <div class="row"><span>Delivery (6.1 km)</span><span class="num">₦2,500</span></div>
+          <div class="row row--total"><span>Paid</span><span class="num">₦152,500</span></div>
+        </div>
+        <dl class="facts">
+          <dt>Delivery</dt><dd>Mon 21 Dec, 12 Adeyemi Street, Mayfair, Ile-Ife</dd>
+          <dt>Gift for</dt><dd>Mrs. Funmi Bello</dd>
+        </dl>
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap"><a class="btn btn--maroon" href="#shop">Back to the shop</a><a class="btn btn--line" href="https://wa.me/2348151645058" target="_blank" rel="noreferrer">WhatsApp us about this order</a></div>
+      </section>
+      <div class="side">
+        <div class="note rise" style="--i:4"><p class="note__msg">Merry Christmas from all of us at Okafor &amp; Co. Thank you for a wonderful year!</p><div class="note__foot"><span>The card in the box</span>{{MARK}}</div></div>
+        <section class="panel rise" style="--i:5">
+          <h3>What happens next</h3>
+          <ol class="next">
+            <li class="is-done" style="--i:0"><i>✓</i><p><b>Paid</b><span>We have your order.</span></p></li>
+            <li style="--i:1"><i>2</i><p><b>We bake and pack it fresh</b><span>The day before delivery.</span></p></li>
+            <li style="--i:2"><i>3</i><p><b>Out for delivery</b><span>We call Mrs. Funmi Bello on the day.</span></p></li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ====================== ADMIN ====================== -->
+<div class="view" id="v-orders">
+  <header class="adminbar on-dark">
+    <div class="wrap adminbar__in">
+      <span class="adminbar__logo">{{MARK}}<span>Shop admin</span></span>
+      <nav><a class="is-on" href="#orders">Orders <span class="count">1</span></a><a href="#orders">Products</a><a href="#orders">Settings</a><a href="#shop">View shop</a></nav>
+      <a class="small" href="#orders" style="color:rgba(253,244,235,.75)">Sign out</a>
+    </div>
+  </header>
+  <main class="wrap page">
+    <div class="page__head"><h1 style="font-size:clamp(2.3rem,1.6rem + 3vw,3.6rem)">Orders</h1></div>
+    <div class="stats">
+      <div class="stat"><span>Orders</span><b class="num">3</b></div>
+      <div class="stat"><span>Still to do</span><b class="num">2</b></div>
+      <div class="stat"><span>Takings</span><b class="num"><span class="naira">₦</span>426,500</b></div>
+      <div class="stat"><span>After Paystack fees (est.)</span><b class="num"><span class="naira">₦</span>421,680</b></div>
+    </div>
+    <div class="tabs"><button class="tab is-on">All <i>3</i></button><button class="tab">Paid <i>1</i></button><button class="tab">Out for delivery <i>0</i></button><button class="tab">Ready for pickup <i>1</i></button><button class="tab">Delivered <i>1</i></button><button class="tab">Collected <i>0</i></button><button class="tab">Cancelled <i>0</i></button></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>For</th><th class="r">Total</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><b>QG-24817</b><span class="muted">28 Nov, 9:12 am</span></td><td>Adaeze Okafor<span class="muted num">0803 555 0142</span></td><td>1 × Santa 4 Family</td><td>Mon 21 Dec<span class="muted">Delivery, 6.1 km</span></td><td class="r num">₦152,500</td><td><span class="pill pill--paid">Paid</span></td></tr>
+          <tr><td><b>QG-24803</b><span class="muted">27 Nov, 6:40 pm</span></td><td>Tunde Adeyemi<span class="muted num">0905 555 0110</span></td><td>1 × Christmas Cake (8″ round), 2 × Christmas Cake (Loaf)</td><td>Thu 17 Dec<span class="muted">Pickup</span></td><td class="r num">₦48,000</td><td><span class="pill pill--ready">Ready for pickup</span></td></tr>
+          <tr><td><b>QG-24779</b><span class="muted">26 Nov, 12:05 pm</span></td><td>Chioma Eze<span class="muted num">0816 555 0177</span></td><td>3 × Santa 4 Friends</td><td>Tue 15 Dec<span class="muted">Delivery, 2.6 km</span></td><td class="r num">₦226,000</td><td><span class="pill pill--done">Delivered</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="ocards">
+      <li class="ocard"><div class="row"><b>QG-24817</b><span class="pill pill--paid">Paid</span></div><p>1 × Santa 4 Family</p><div class="row"><span>Adaeze Okafor<span class="muted small" style="display:block">Mon 21 Dec, delivery 6.1 km</span></span><b class="num">₦152,500</b></div></li>
+      <li class="ocard"><div class="row"><b>QG-24803</b><span class="pill pill--ready">Ready for pickup</span></div><p>1 × Christmas Cake (8″ round), 2 × Christmas Cake (Loaf)</p><div class="row"><span>Tunde Adeyemi<span class="muted small" style="display:block">Thu 17 Dec, pickup</span></span><b class="num">₦48,000</b></div></li>
+      <li class="ocard"><div class="row"><b>QG-24779</b><span class="pill pill--done">Delivered</span></div><p>3 × Santa 4 Friends</p><div class="row"><span>Chioma Eze<span class="muted small" style="display:block">Tue 15 Dec, delivery 2.6 km</span></span><b class="num">₦226,000</b></div></li>
+    </ul>
+
+    <div class="dhead"><h2>QG-24817 <span class="pill pill--paid">Paid</span></h2><div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn btn--line btn--sm">Cancel order</button><button class="btn btn--maroon btn--sm">Mark out for delivery</button></div></div>
+    <div class="detail">
+      <section class="panel"><h4>Items</h4><div class="row"><span>1 × Santa 4 Family</span><span class="num">₦150,000</span></div><div class="row"><span>Delivery</span><span class="num">₦2,500</span></div><div class="row row--total"><span>Paid</span><span class="num">₦152,500</span></div><div class="row small muted"><span>Paystack fee (est.)</span><span class="num">−₦2,000</span></div><div class="row"><span>You receive</span><b class="num">₦150,500</b></div></section>
+      <section class="panel"><h4>Delivery</h4><dl class="facts"><dt>Date</dt><dd>Mon 21 Dec</dd><dt>Address</dt><dd>12 Adeyemi Street, Mayfair, Ile-Ife</dd><dt>Distance</dt><dd>6.1 km from the shop</dd><dt>Note</dt><dd>Blue gate after the mosque</dd></dl><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn btn--line btn--sm">Open the pin in Google Maps</button><button class="btn btn--line btn--sm">Send to rider on WhatsApp</button></div><div class="note" style="width:100%;aspect-ratio:auto;transform:none;gap:.8rem"><p class="note__msg" style="font-size:1.5rem">Merry Christmas from all of us at Okafor &amp; Co. Thank you for a wonderful year!</p><div class="note__foot"><span>Card message</span></div></div></section>
+      <section class="panel"><h4>People</h4><dl class="facts"><dt>Ordered by</dt><dd>Adaeze Okafor<br><span class="num">0803 555 0142</span><br><span class="muted">adaeze@example.com</span><br><a class="link" href="#orders">WhatsApp customer</a></dd><dt>Gift for</dt><dd>Mrs. Funmi Bello<br><span class="num">0812 555 0199</span><br><a class="link" href="#orders">WhatsApp recipient</a></dd><dt>Placed</dt><dd>28 Nov, 9:12 am</dd></dl></section>
+    </div>
+  </main>
+</div>
+
+<!-- ====================== BUILDING BLOCKS ====================== -->
+<div class="view" id="v-blocks">
+  <header class="head"><div class="wrap head__in"><a class="head__logo" href="#shop" aria-label="Queens Gallery, home">{{WORDMARK}}</a></div></header>
+  <main class="wrap page blocks">
+    <div class="page__head"><h1 style="font-size:clamp(2.3rem,1.6rem + 3vw,3.6rem)">What the new look is built from</h1><p class="muted" style="max-width:38em;font-size:1.1rem">Everything comes from your brand deck. Christmas is a layer on top: after the season, the same site carries the rest of your menu without a redesign.</p></div>
+    <section><h3 style="margin-bottom:1rem">Your colours, each with a job</h3>
+      <div class="swatches">
+        <div class="sw" style="background:var(--maroon);color:var(--ivory)"><b>Deep Maroon</b>Walls, buttons, headings</div>
+        <div class="sw" style="background:var(--ivory)"><b>Soft Ivory</b>The page itself</div>
+        <div class="sw" style="background:var(--teal);color:var(--ivory)"><b>Evergreen Teal</b>Stages, pickup, success</div>
+        <div class="sw" style="background:var(--yellow)"><b>Radiant Yellow</b>Light: the one bright accent</div>
+        <div class="sw" style="background:var(--lavender)"><b>Lavender Mist</b>Bulk orders, out for delivery</div>
+        <div class="sw" style="background:var(--mint)"><b>Mint Glow</b>Gifts, delivered</div>
+      </div>
+    </section>
+    <section><h3 style="margin-bottom:1rem">Your three typefaces</h3>
+      <div class="specimen">
+        <div class="panel"><p class="big" style="font-family:var(--display)">Every pastry wears a crown</p><p class="muted small">Raffin, for headings and prices</p></div>
+        <div class="panel"><p class="big script" style="font-size:3rem;color:var(--maroon)">Sweet, savoury pastries</p><p class="muted small">Lavishly Yours, only for the season title and handwritten card messages</p></div>
+        <div class="panel"><p style="font-size:1.15rem">Fresh breakfasts, indulgent cakes, and desserts crafted with care.</p><p class="muted small">Aileron, for everything you read and tap</p></div>
+      </div>
+    </section>
+    <section><h3 style="margin-bottom:1rem">Your pattern, as the gallery wall</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+        <div class="pat" style="height:150px;border-radius:16px;background:var(--maroon)"></div>
+        <div class="pat" style="height:150px;border-radius:16px;background:var(--teal);--pat:rgba(202,247,226,.12)"></div>
+        <div class="pat" style="height:150px;border-radius:16px;background:var(--lavender);--pat:rgba(83,32,41,.1)"></div>
+        <div class="pat" style="height:150px;border-radius:16px;background:var(--mint);--pat:rgba(56,97,80,.12)"></div>
+      </div>
+      <p class="muted" style="margin-top:1rem;max-width:40em">Always quiet, tone on tone. At Christmas a few strokes light up in yellow, like lights on a wall.</p>
+    </section>
+    <section><h3 style="margin-bottom:.4rem">How it moves</h3>
+      <ul class="motion">
+        <li><b>The cake turns as you scroll</b><span class="muted">Like a cake on a turntable. One slow, steady motion that belongs to a bakery.</span></li>
+        <li><b>Pictures settle on the wall</b><span class="muted">Each frame arrives slightly tilted and straightens, once.</span></li>
+        <li><b>Sizes are drawn to scale</b><span class="muted">Pick loaf, 6 inch or 8 inch and the cake grows or shrinks to match; the price rolls over.</span></li>
+        <li><b>Adding to cart</b><span class="muted">A small round photo flies to the cart, the cart bumps, the button says Added.</span></li>
+        <li><b>The card writes itself</b><span class="muted">Card messages appear in handwriting, as the buyer types.</span></li>
+        <li><b>Paid</b><span class="muted">A yellow seal stamps onto the confirmation page.</span></li>
+      </ul>
+      <p class="muted small" style="margin-top:1rem">People who have asked their phone to reduce motion see none of this; everything simply appears.</p>
+    </section>
+  </main>
+</div>
+
+<!-- cart pieces -->
+<button class="fab" id="fab" data-open-cart aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l-1.1 11a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span class="count" data-count>0</span></button>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button data-open-cart>View cart</button></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart" aria-hidden="true">
+  <div class="drawer__head pat on-dark"><h3>Your cart</h3><button class="x" id="closeCart" aria-label="Close cart">×</button></div>
+  <div class="drawer__empty" id="cartEmpty">{{MARK}}<p>Your cart is empty.</p><button class="btn btn--line" id="keepBrowsing">Keep browsing</button></div>
+  <ul class="drawer__lines" id="cartLines" hidden></ul>
+  <div class="drawer__foot" id="cartFoot" hidden>
+    <div class="row"><span>Subtotal</span><b class="num" id="cartSub"></b></div>
+    <p class="small muted">Delivery in Ife is ₦1,000 to ₦3,500 by distance, added at checkout. Pickup is free.</p>
+    <a class="btn btn--maroon btn--block" href="#checkout" id="goCheckout">Checkout</a>
+  </div>
+</aside>
