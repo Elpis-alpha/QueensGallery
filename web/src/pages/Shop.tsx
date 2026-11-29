@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { flyToCart } from "../components/cartFx";
 import { ProductArt } from "../components/Art";
 import type { Product } from "../data";
 import { longDate, naira } from "../format";
@@ -8,6 +9,19 @@ function ProductCard({ product, wide }: { product: Product; wide?: boolean }) {
   const { addToCart } = useStore();
   const [optionId, setOptionId] = useState(product.options[0].id);
   const option = product.options.find((o) => o.id === optionId) ?? product.options[0];
+  const [added, setAdded] = useState(0);
+
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(0), 1400);
+    return () => clearTimeout(t);
+  }, [added]);
+
+  const add = (e: MouseEvent<HTMLButtonElement>) => {
+    addToCart(product.id, option.id);
+    flyToCart(e.currentTarget);
+    setAdded((n) => n + 1);
+  };
 
   return (
     <article className={"card" + (wide ? " card--wide" : "")}>
@@ -42,7 +56,9 @@ function ProductCard({ product, wide }: { product: Product; wide?: boolean }) {
 
         <div className="card__buy">
           <span className="price">{naira(option.price)}</span>
-          <button className="btn btn--primary" onClick={() => addToCart(product.id, option.id)}>Add to cart</button>
+          <button className={"btn btn--primary add-btn" + (added ? " is-added" : "")} onClick={add}>
+            {added ? "Added ✓" : "Add to cart"}
+          </button>
         </div>
       </div>
     </article>

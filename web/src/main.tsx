@@ -2,7 +2,7 @@ import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { CartDrawer } from "./components/CartDrawer";
-import { DemoBanner, SiteFooter, SiteHeader } from "./components/SiteHeader";
+import { AddedToast, CartFab, DemoBanner, SiteFooter, SiteHeader } from "./components/SiteHeader";
 import { Checkout } from "./pages/Checkout";
 import { Confirmation } from "./pages/Confirmation";
 import { Shop } from "./pages/Shop";
@@ -28,6 +28,8 @@ function ShopLayout() {
       <SiteHeader />
       <Outlet />
       <SiteFooter />
+      <CartFab />
+      <AddedToast />
       <CartDrawer />
     </>
   );

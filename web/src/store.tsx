@@ -45,6 +45,7 @@ interface Store {
   setQty: (productId: string, optionId: string, qty: number) => void;
   clearCart: () => void;
   cartOpen: boolean;
+  lastAdded: { n: number; text: string } | null; // drives the "Added to cart" toast
   setCartOpen: (open: boolean) => void;
   orders: Order[];
   placeOrder: (o: Omit<Order, "ref" | "createdAt" | "status">) => Order;
@@ -62,6 +63,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [delivery, setDelivery] = useState<DeliverySettings>(() => load(KEYS.delivery, DEFAULT_DELIVERY));
   const [cart, setCart] = useState<CartLine[]>(() => load(KEYS.cart, []));
   const [cartOpen, setCartOpen] = useState(false);
+  const [lastAdded, setLastAdded] = useState<Store["lastAdded"]>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(() => load(KEYS.admin, false, () => sessionStorage));
 
   useEffect(() => void save(KEYS.orders, orders), [orders]);
@@ -85,7 +87,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ? c.map((l) => (l === hit ? { ...l, qty: l.qty + qty } : l))
         : [...c, { productId, optionId, qty }];
     });
-    setCartOpen(true);
+    // Stay on the page: the toast and the cart badges confirm it; the drawer opens only on request.
+    const product = products.find((p) => p.id === productId);
+    const option = product?.options.find((o) => o.id === optionId);
+    if (product) {
+      const text = product.name + (option && product.options.length > 1 ? `, ${option.label}` : "");
+      setLastAdded((prev) => ({ n: (prev?.n ?? 0) + 1, text }));
+    }
   };
 
   const setQty = (productId: string, optionId: string, qty: number) =>
@@ -131,7 +139,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider
       value={{
         products, saveProduct, delivery, saveDelivery: setDelivery, cart, addToCart, setQty, clearCart: () => setCart([]),
-        cartOpen, setCartOpen, orders, placeOrder, setOrderStatus, isAdmin, setAdmin, resetDemo,
+        cartOpen, setCartOpen, lastAdded, orders, placeOrder, setOrderStatus, isAdmin, setAdmin, resetDemo,
       }}
     >
       {children}
