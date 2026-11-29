@@ -1,0 +1,249 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,500..700,100,0;1,9..144,400..600,100,1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cranberry:#7a1f2b; --cranberry-700:#5c1520; --cranberry-900:#3b0d15; --berry:#b3263a;
+  --gold:#c8963e; --gold-300:#e9c983; --gold-ink:#8a5a12; --pine:#2f4a3a; --pine-700:#1f3328;
+  --cream:#fbf5ec; --paper:#fffdf9; --ink:#2a1d1a; --muted:#7a6a63; --line:#eadfd2;
+  --display:"Fraunces",Georgia,serif; --body:"Inter",system-ui,sans-serif;
+  --shadow-1:0 1px 1px rgb(92 21 32/.04),0 2px 6px rgb(92 21 32/.05);
+  --shadow-2:0 1px 2px rgb(92 21 32/.06),0 8px 20px -4px rgb(92 21 32/.10),0 24px 48px -16px rgb(92 21 32/.12);
+  --shadow-3:0 2px 4px rgb(59 13 21/.08),0 16px 40px -8px rgb(59 13 21/.22);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --snow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220' fill='%23fff'%3E%3Ccircle cx='18' cy='30' r='1.6' opacity='.8'/%3E%3Ccircle cx='70' cy='120' r='2.6' opacity='.5'/%3E%3Ccircle cx='130' cy='40' r='1.2' opacity='.9'/%3E%3Ccircle cx='200' cy='90' r='2' opacity='.6'/%3E%3Ccircle cx='240' cy='180' r='1.4' opacity='.8'/%3E%3Ccircle cx='110' cy='190' r='1.8' opacity='.55'/%3E%3Ccircle cx='170' cy='150' r='1' opacity='.9'/%3E%3Ccircle cx='40' cy='170' r='1.1' opacity='.7'/%3E%3C/svg%3E");
+  --drip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 34'%3E%3Cpath d='M0 0H220V7H189.5C184.5 7 183.5 9 183.5 12V19A7.5 7.5 0 0 1 168.5 19V12C168.5 9 167.5 7 162.5 7H124C119 7 118 9 118 11V14A6 6 0 0 1 106 14V11C106 9 105 7 100 7H49C44 7 43 9 43 12V23A9 9 0 0 1 25 23V12C25 9 24 7 19 7H0Z'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box} body{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:var(--display);margin:0 0 .5em;line-height:1.08}
+.site-header{background:rgb(255 253 249/.92);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;gap:.6rem;align-items:center}
+.mark{width:40px;height:40px;flex:none}
+.brand__name{font-family:var(--display);font-weight:600;font-size:1.2rem;line-height:1;letter-spacing:-.01em}
+.brand__tag{font:italic 400 .82rem/1.2 var(--display);color:var(--gold-ink)}
+.cart-btn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:.5rem 1rem;font:600 .92rem var(--body);box-shadow:var(--shadow-1)}
+
+/* HERO */
+.hero{position:relative;color:#fff;padding:56px 0 88px;isolation:isolate;
+  background:radial-gradient(120% 90% at 78% 30%,#a8323f 0,transparent 55%),radial-gradient(80% 70% at 0% 100%,rgb(59 13 21/.6) 0,transparent 60%),linear-gradient(180deg,#7a1f2b,#64182a);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 33px) no-repeat,var(--drip) bottom/220px 34px repeat-x;
+          mask:linear-gradient(#000 0 0) top/100% calc(100% - 33px) no-repeat,var(--drip) bottom/220px 34px repeat-x}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--grain);opacity:.18;mix-blend-mode:overlay}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--snow),var(--snow);background-size:260px 220px,420px 360px;background-position:0 0,90px 40px;opacity:.55}
+.hero__grid{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:24px}
+.eyebrow{font:600 .74rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-300);display:flex;align-items:center;gap:.6rem;margin:0 0 1rem}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor;opacity:.7}
+.hero h1{font-size:clamp(2.6rem,7vw,4.6rem);font-weight:600;letter-spacing:-.025em;line-height:.98;margin-bottom:1.1rem;text-wrap:balance}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--gold-300);letter-spacing:-.01em}
+.hero__lead{font-size:1.1rem;color:rgb(255 255 255/.86);max-width:32em;margin:0 0 1.6rem}
+.btns{display:flex;gap:.75rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:.8rem 1.45rem;font:600 .95rem var(--body);border:1px solid transparent}
+.btn--light{background:linear-gradient(#fffdf9,#f6ead8);color:var(--cranberry-700);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgb(59 13 21/.3),0 8px 20px -6px rgb(59 13 21/.5)}
+.btn--outline-light{color:#fff;border-color:rgb(255 255 255/.45);background:rgb(255 255 255/.06)}
+.btn--primary{color:#fff;background:linear-gradient(180deg,#8c2633,#7a1f2b 55%,#6b1a26);box-shadow:inset 0 1px 0 rgb(255 255 255/.18),0 1px 2px rgb(92 21 32/.3),0 6px 16px -6px rgb(122 31 43/.55)}
+.notes{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin-top:1.4rem;font-size:.88rem;color:rgb(255 255 255/.8)}
+.notes span::before{content:"✦";color:var(--gold-300);margin-right:.45rem;font-size:.7rem;vertical-align:1px}
+.hero__art{width:100%;max-width:520px;justify-self:end;filter:drop-shadow(0 30px 40px rgb(30 5 10/.35))}
+
+/* STEPS ribbon */
+.steps{margin-top:-6px;position:relative;z-index:2}
+.steps__inner{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border-radius:18px;box-shadow:var(--shadow-2);border:1px solid rgb(234 223 210/.7)}
+.step{display:flex;gap:.85rem;align-items:center;padding:18px 22px}
+.step+.step{border-left:1px dashed #e2d3c1}
+.step__n{font:italic 500 2rem/1 var(--display);color:var(--gold);width:1.2em;text-align:center}
+.step strong{display:block;font:600 1.05rem/1.2 var(--display)}
+.step small{color:var(--muted);font-size:.85rem}
+
+/* section heading */
+.shelf{padding-top:64px}
+.shelf__head{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1.25rem;border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.shelf__head h2{font-size:clamp(2rem,4vw,2.6rem);font-weight:600;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:.6rem}
+.shelf__head p{margin:0;font:italic 400 1.05rem var(--display);color:var(--gold-ink)}
+
+/* card */
+.card{display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-2);border:1px solid rgb(234 223 210/.6);transition:transform .25s,box-shadow .25s}
+.card__art{display:block;width:100%;height:100%;min-height:320px}
+.card__body{padding:32px 36px;display:flex;flex-direction:column;justify-content:center}
+.card__body h3{font-size:1.8rem;font-weight:600;letter-spacing:-.015em;margin-bottom:.4rem}
+.blurb{color:var(--muted);margin:0 0 1rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.4rem}
+.chip{border:1px solid #d9c9b6;background:#fff;border-radius:12px;padding:.5rem .85rem;min-width:92px;line-height:1.25;font-size:.9rem;box-shadow:0 1px 0 rgb(92 21 32/.04)}
+.chip small{display:block;color:var(--muted);font-size:.78rem}
+.chip.on{border-color:var(--cranberry);background:linear-gradient(#fff,#fbecea);box-shadow:0 0 0 1px var(--cranberry),0 4px 10px -4px rgb(122 31 43/.35);color:var(--cranberry-700)}
+.chip.on small{color:var(--cranberry)}
+.buy{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed #e2d3c1;padding-top:1.1rem}
+.price{font:600 1.9rem/1 var(--display);color:var(--cranberry-700);letter-spacing:-.01em}
+.price sup{font-size:.55em;vertical-align:.55em;margin-right:.08em}
+
+/* footer */
+.site-footer{margin-top:72px;position:relative;color:#f3e6d8;padding:80px 0 56px;
+  background:radial-gradient(70% 120% at 100% 0,rgb(200 150 62/.16),transparent 60%),linear-gradient(#4a1a14,#2e0f0c)}
+.site-footer::before{content:"";position:absolute;left:0;right:0;top:-1px;height:34px;background:var(--cream);-webkit-mask:var(--drip) top/220px 34px repeat-x;mask:var(--drip) top/220px 34px repeat-x}
+.site-footer .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:32px}
+.site-footer h3{font-size:1.8rem;font-weight:600;margin-bottom:.3rem;color:#fff}
+.site-footer em{font:italic 400 1.15rem var(--display);color:var(--gold-300)}
+.site-footer p{margin:0 0 .5rem;font-size:.92rem;color:rgb(243 230 216/.8)}
+.site-footer a{color:var(--gold-300)}
+
+/* extra components */
+.demo{padding:48px 0;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.label{font:600 .9rem var(--body);margin-bottom:.4rem;display:block}
+.giftcard{position:relative;border:1px solid #e3cfae;border-radius:6px 16px 16px 6px;padding:18px 20px 14px 34px;
+  background:linear-gradient(90deg,transparent 22px,rgb(200 150 62/.35) 22px 23px,transparent 23px),repeating-linear-gradient(#fffaf0 0 31px,#efe2cc 31px 32px);
+  box-shadow:var(--shadow-1),inset 0 0 0 4px #fffaf0}
+.giftcard::before{content:"";position:absolute;right:16px;top:-10px;width:36px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-32 -24 64 32'%3E%3Cpath d='M0 0C-14-4-22 4-30-2C-24-8-26-16-18-20C-14-12-6-12 0 0Z' fill='%232F4A3A'/%3E%3Cpath d='M0 0C14-4 22 4 30-2C24-8 26-16 18-20C14-12 6-12 0 0Z' fill='%233D5E4A'/%3E%3Ccircle cx='-4' cy='-4' r='5' fill='%23B3263A'/%3E%3Ccircle cx='5' cy='-6' r='5' fill='%23C8303F'/%3E%3Ccircle cx='1' cy='3' r='5' fill='%239E1F31'/%3E%3C/svg%3E") center/contain no-repeat}
+.giftcard textarea{all:unset;display:block;width:100%;min-height:96px;font:italic 400 1.2rem/32px var(--display);color:#3b1d16;white-space:pre-wrap}
+.giftcard small{display:block;text-align:right;color:var(--muted);font-size:.75rem}
+.confirm{background:var(--paper);border-radius:22px;box-shadow:var(--shadow-2);overflow:hidden;border:1px solid rgb(234 223 210/.7)}
+.confirm__top{position:relative;text-align:center;color:#fff;padding:34px 20px 46px;background:radial-gradient(90% 120% at 50% 0,#a8323f,#7a1f2b 60%,#5c1520);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 33px) no-repeat,var(--drip) bottom/220px 34px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 33px) no-repeat,var(--drip) bottom/220px 34px repeat-x}
+.confirm__top::after{content:"";position:absolute;inset:0;background:var(--snow);background-size:200px 170px;opacity:.5}
+.seal{width:76px;height:76px;margin:0 auto 12px;display:block;filter:drop-shadow(0 6px 10px rgb(30 5 10/.35))}
+.confirm__top h2{font-size:2.3rem;font-weight:600;margin:0}
+.confirm__top h2 em{color:var(--gold-300);font-weight:500}
+.confirm__top p{margin:.3rem 0 0;color:rgb(255 255 255/.85);font-size:.95rem}
+.ticket{margin:4px 20px 0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border:1.5px dashed #dcc7a8;border-radius:12px;background:#fffaf0}
+.ticket b{font:600 1.35rem var(--display);letter-spacing:.02em;color:var(--cranberry-700)}
+.ticket span{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);font-weight:600}
+.tag{margin:18px 20px 22px;position:relative;background:#fffaf0;border:1px solid #e3cfae;border-radius:8px 18px 18px 8px;padding:16px 18px 16px 40px;transform:rotate(-1.2deg);box-shadow:var(--shadow-1)}
+.tag::before{content:"";position:absolute;left:14px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--cream);box-shadow:inset 0 1px 2px rgb(0 0 0/.15);border:1px solid #e3cfae}
+.tag p{margin:0;font:italic 400 1.25rem/1.4 var(--display);color:#3b1d16}
+.tag small{display:block;margin-top:.35rem;font-size:.78rem;color:var(--gold-ink);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.toastx{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#4a121c,#2e0b11);color:#fff;border-radius:16px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px -8px rgb(59 13 21/.55),inset 0 1px 0 rgb(255 255 255/.08);font-size:.9rem;max-width:420px;margin-top:24px}
+.toastx i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2a1d1a;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.8rem}
+.toastx span{flex:1}
+.toastx button{border:0;border-radius:10px;background:rgb(233 201 131/.16);color:var(--gold-300);font:600 .85rem var(--body);padding:8px 11px}
+.fabx{width:62px;height:62px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;position:relative;margin-top:24px;
+  background:radial-gradient(circle at 32% 28%,#a33141,#7a1f2b 55%,#5c1520);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 0 0 3px rgb(255 253 249),0 0 0 4px rgb(200 150 62/.5),0 10px 24px -6px rgb(92 21 32/.6)}
+.fabx b{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;border-radius:999px;background:linear-gradient(#e9c983,#c8963e);color:#2a1d1a;font:700 12px/24px var(--body);text-align:center;box-shadow:0 0 0 2px #fffdf9}
+@media (max-width:640px){.demo{grid-template-columns:1fr}}
+
+@media (max-width:640px){
+  .hero{padding:28px 0 72px}
+  .hero__grid{grid-template-columns:1fr}
+  .hero__art{order:-1;max-width:250px;justify-self:center;margin:-8px 0 -6px}
+  .hero__lead{font-size:1rem}
+  .steps__inner{grid-template-columns:repeat(3,1fr)}
+  .step{flex-direction:column;text-align:center;gap:2px;padding:14px 6px}
+  .step small{display:none}
+  .step strong{font-size:.95rem}
+  .step__n{font-size:1.6rem}
+  .card{grid-template-columns:1fr}
+  .card__art{min-height:0;aspect-ratio:16/11}
+  .card__body{padding:20px}
+  .shelf__head{flex-direction:column;align-items:start;gap:.2rem}
+  .site-footer .wrap{grid-template-columns:1fr}
+}
+</style></head><body>
+<header class="site-header"><div class="wrap">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c2633"/><stop offset="1" stop-color="#5c1520"/></linearGradient></defs>
+      <circle cx="20" cy="20" r="19" fill="url(#mg)"/><circle cx="20" cy="20" r="16.5" fill="none" stroke="#e9c983" stroke-width=".8" opacity=".7"/>
+      <path d="M13.5 13.2l2.3 2.6L20 11l4.2 4.8 2.3-2.6-.9 4.6H14.4z" fill="#e9c983"/>
+      <text x="20" y="31" text-anchor="middle" font-family="Fraunces" font-style="italic" font-weight="500" font-size="17" fill="#fffdf9">Q</text>
+    </svg>
+    <div><div class="brand__name">Queensgallery</div><div class="brand__tag">cakes &amp; hampers, Ile-Ife</div></div>
+  </div>
+  <button class="cart-btn">Cart</button>
+</div></header>
+
+<section class="hero"><div class="wrap hero__grid">
+  <div>
+    <p class="eyebrow">Christmas 2026</p>
+    <h1><em>Christmas</em> with Queensgallery</h1>
+    <p class="hero__lead">Rich fruity Christmas cakes and generous hampers, baked to order and delivered to your door or theirs, anywhere in Ile-Ife.</p>
+    <div class="btns"><a class="btn btn--light">Shop cakes</a><a class="btn btn--outline-light">Shop hampers</a></div>
+    <div class="notes"><span>Order by Sun, 20 Dec</span><span>Ife delivery ₦1,000–₦3,500</span><span>Free pickup</span></div>
+  </div>
+  <svg class="hero__art" viewBox="0 0 400 330" aria-hidden="true">
+    <defs>
+      <radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#f3c77a" stop-opacity=".55"/><stop offset="1" stop-color="#f3c77a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="cakeSide" x1="0" x2="1"><stop offset="0" stop-color="#4a2416"/><stop offset=".45" stop-color="#6a3722"/><stop offset="1" stop-color="#3f1e12"/></linearGradient>
+      <linearGradient id="stand" x1="0" x2="1"><stop offset="0" stop-color="#a87a2e"/><stop offset=".5" stop-color="#f0d08a"/><stop offset="1" stop-color="#a87a2e"/></linearGradient>
+    </defs>
+    <circle cx="210" cy="180" r="148" fill="url(#glow)"/>
+    <!-- hanging ornaments -->
+    <g stroke="#e9c983" stroke-width="1" opacity=".8"><path d="M70 0v70"/><path d="M330 0v44"/><path d="M370 0v96"/></g>
+    <circle cx="70" cy="84" r="14" fill="#c8963e"/><circle cx="65" cy="79" r="4" fill="#fff" opacity=".45"/><rect x="66" y="66" width="8" height="5" rx="1" fill="#e9c983"/>
+    <circle cx="330" cy="58" r="11" fill="#2f4a3a"/><circle cx="326" cy="54" r="3" fill="#fff" opacity=".35"/><rect x="326" y="42" width="8" height="5" rx="1" fill="#e9c983"/>
+    <circle cx="370" cy="110" r="13" fill="#b3263a"/><circle cx="366" cy="105" r="3.5" fill="#fff" opacity=".4"/><rect x="366" y="93" width="8" height="5" rx="1" fill="#e9c983"/>
+    <!-- stand -->
+    <ellipse cx="210" cy="300" rx="120" ry="14" fill="#1e0509" opacity=".25"/>
+    <path d="M196 252h28l10 44h-48z" fill="url(#stand)"/>
+    <ellipse cx="210" cy="252" rx="130" ry="16" fill="url(#stand)"/><ellipse cx="210" cy="249" rx="126" ry="12" fill="#f7e2b0"/>
+    <!-- cake -->
+    <path d="M110 150v84a100 22 0 0 0 200 0v-84" fill="url(#cakeSide)"/>
+    <ellipse cx="210" cy="150" rx="100" ry="22" fill="#fbf3e6"/>
+    <path d="M110 150v16c12 12 20-4 30 10c10 14 18-6 28 6c10 12 18-6 28 10c10 16 20-8 30 4c10 12 18-6 28 6c10 12 18-8 28 2c8 8 14 0 18-8v-46" fill="#fbf3e6"/>
+    <g fill="#8a3b22"><circle cx="140" cy="210" r="4"/><circle cx="176" cy="222" r="3"/><circle cx="220" cy="214" r="4"/><circle cx="262" cy="226" r="3"/><circle cx="290" cy="204" r="3"/></g>
+    <g fill="#e0b25c"><circle cx="156" cy="232" r="2.5"/><circle cx="240" cy="236" r="2.5"/><circle cx="280" cy="238" r="2"/></g>
+    <!-- holly -->
+    <g transform="translate(210 146) scale(1.5)">
+      <path d="M0 0C-14-4-22 4-30-2C-24-8-26-16-18-20C-14-12-6-12 0 0Z" fill="#2f4a3a"/><path d="M0 0C14-4 22 4 30-2C24-8 26-16 18-20C14-12 6-12 0 0Z" fill="#3d5e4a"/>
+      <circle cx="-4" cy="-4" r="5" fill="#b3263a"/><circle cx="5" cy="-6" r="5" fill="#c8303f"/><circle cx="1" cy="3" r="5" fill="#9e1f31"/>
+      <circle cx="-5.5" cy="-5.5" r="1.4" fill="#fff" opacity=".6"/><circle cx="3.5" cy="-7.5" r="1.4" fill="#fff" opacity=".6"/>
+    </g>
+    <!-- sparkles -->
+    <g fill="#f3d58f"><path d="M330 190l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M96 130l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M300 120l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/></g>
+  </svg>
+</div></section>
+
+<section class="wrap steps"><div class="steps__inner">
+  <div class="step"><span class="step__n">1</span><div><strong>Choose</strong><small>a cake or hamper</small></div></div>
+  <div class="step"><span class="step__n">2</span><div><strong>Pay securely</strong><small>card, transfer or OPay</small></div></div>
+  <div class="step"><span class="step__n">3</span><div><strong>We deliver</strong><small>on your day, with your card</small></div></div>
+</div></section>
+
+<section class="wrap shelf">
+  <div class="shelf__head"><h2>Cakes</h2><p>Baked to order, wrapped for giving</p></div>
+  <article class="card">
+    <svg class="card__art" viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><radialGradient id="cg" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#fffaf1"/><stop offset=".6" stop-color="#f4e6d4"/><stop offset="1" stop-color="#ead5ba"/></radialGradient></defs>
+      <rect width="240" height="180" fill="url(#cg)"/>
+      <rect y="146" width="240" height="34" fill="#c8963e" opacity=".12"/>
+      <g fill="#c8963e" opacity=".55"><path d="M34 34l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z"/><path d="M206 28l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z"/><path d="M196 92l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/></g>
+      <ellipse cx="120" cy="152" rx="80" ry="9" fill="#5c1520" opacity=".12"/>
+      <path d="M50 80v58a70 16 0 0 0 140 0v-58" fill="#5a2e1e"/>
+      <ellipse cx="120" cy="80" rx="70" ry="16" fill="#f7efe3"/>
+      <path d="M50 80v10c10 10 18-2 26 8c8 10 16-4 24 6c8 10 16-4 24 6c8 10 16-6 24 4c8 10 16-4 24 4c6 6 12-2 18-8v-10" fill="#f7efe3"/>
+      <g transform="translate(120 78) scale(1.1)"><path d="M0 0C-14-4-22 4-30-2C-24-8-26-16-18-20C-14-12-6-12 0 0Z" fill="#2f4a3a"/><path d="M0 0C14-4 22 4 30-2C24-8 26-16 18-20C14-12 6-12 0 0Z" fill="#3d5e4a"/><circle cx="-4" cy="-4" r="5" fill="#b3263a"/><circle cx="5" cy="-6" r="5" fill="#c8303f"/><circle cx="1" cy="3" r="5" fill="#9e1f31"/></g>
+    </svg>
+    <div class="card__body">
+      <h3>Rich Fruity Christmas Cake</h3>
+      <p class="blurb">Dark, moist and generously fruited. Baked to order for your Christmas table.</p>
+      <div class="chips"><button class="chip">Loaf<small>₦10,000</small></button><button class="chip on">6″ round<small>₦20,000</small></button><button class="chip">8″ round<small>₦28,000</small></button></div>
+      <div class="buy"><span class="price">₦20,000</span><a class="btn btn--primary">Add to cart</a></div>
+    </div>
+  </article>
+</section>
+
+
+<section class="wrap demo">
+  <div>
+    <span class="label">Message for the card <em style="font-weight:400;color:var(--muted)">(optional)</em></span>
+    <div class="giftcard"><textarea>Merry Christmas, Aunty! With love from all of us.</textarea><small>49/200</small></div>
+    <div class="toastx"><i>✓</i><span>Added <b>Rich Fruity Christmas Cake, 6″</b></span><button>View cart</button></div>
+    <button class="fabx"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M6 7h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><b>2</b></button>
+  </div>
+  <div class="confirm">
+    <div class="confirm__top">
+      <svg class="seal" viewBox="0 0 80 80"><defs><radialGradient id="sg" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#f6dc9c"/><stop offset=".6" stop-color="#c8963e"/><stop offset="1" stop-color="#8a5a12"/></radialGradient></defs>
+        <path d="M40 2l6 5 8-2 3 7 8 1 0 8 6 5-3 7 3 7-6 5 0 8-8 1-3 7-8-2-6 5-6-5-8 2-3-7-8-1 0-8-6-5 3-7-3-7 6-5 0-8 8-1 3-7 8 2z" fill="url(#sg)"/>
+        <circle cx="40" cy="40" r="25" fill="none" stroke="#8a5a12" stroke-width="1" opacity=".6"/>
+        <path d="M29 41l7 7 15-16" fill="none" stroke="#5c1520" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2>Thank you, <em>Kemi!</em></h2>
+      <p>Your order is paid and confirmed.</p>
+    </div>
+    <div class="ticket"><span>Order</span><b>QG-27581</b><span>₦150,000</span></div>
+    <div class="tag"><p>“Merry Christmas, Aunty! With love from all of us.”</p><small>For Aunty Bisi · Mon, 30 Nov</small></div>
+  </div>
+</section>
+
+<footer class="site-footer"><div class="wrap">
+  <div><h3>Queensgallery</h3><em>Merry Christmas from our kitchen to yours.</em></div>
+  <div><p>Questions about an order? WhatsApp or call us.</p><p>Our shop: Beside Ajibabs Autos &amp; Gadgets, Ibadan–Ife Road, Ile-Ife. <a>Open in Google Maps</a></p></div>
+</div></footer>
+</body></html>

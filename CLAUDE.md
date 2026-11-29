@@ -23,6 +23,10 @@ Run the demo: `cd web && npm install && npm run dev`. Build: `npm run build` (ty
 - No product photos exist yet, so `components/Art.tsx` draws SVG placeholders; an uploaded photo replaces one.
 - Newer Chrome returns a promise from `window.scrollTo`, so effects must use a block body (`useEffect(() => { … })`), never an expression body that returns a value.
 
+## Visual design (pending)
+
+`docs/design/README.md` holds the full visual brief from the 29 Nov 2026 review: the ranked plan with exact CSS, illustration specs, tokens, the Yoruba motif system and the avoid list, plus `docs/design/lookbook/` (mock-up images) and `docs/design/mocks/` (prototype HTML to copy from). Decisions are still open: the look (A, Blend or B), the heading font (Fraunces breaks Yoruba tone marks), motion, and the greeting. Apply it in one pass once they're settled. For this user, "UI" means visual beauty, not UX.
+
 ## Catalogue (from the owner, 23 Nov 2026)
 
 | Item | Price |

@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+:root {
+  --alaari: #7a1f2b;      /* crimson aso-oke (current cranberry) */
+  --alaari-deep: #4e1019;
+  --etu: #1b2547;         /* indigo aso-oke / adire */
+  --etu-mid: #2b3a6e;
+  --sanyan: #efe3cd;      /* wild-silk beige */
+  --cream: #fbf5ec;
+  --gold: #c8963e;
+  --gold-bright: #e6bd6a;
+  --coral: #c9472f;       /* coral bead */
+  --ink: #2a1d1a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.55 Inter, system-ui; }
+h1, h2 { font-family: Fraunces, serif; margin: 0 0 .4em; line-height: 1.08; letter-spacing: -0.01em; }
+.label { font: 600 12px Inter; letter-spacing: .1em; text-transform: uppercase; padding: 10px 16px; background: #222; color: #fff; }
+
+/* Aso-oke strip: warp stripes, the way the narrow woven bands look. */
+.asooke {
+  height: 12px;
+  background: repeating-linear-gradient(90deg,
+    var(--etu) 0 10px, var(--gold) 10px 12px, var(--etu) 12px 16px, var(--sanyan) 16px 18px,
+    var(--alaari) 18px 30px, var(--gold-bright) 30px 31px, var(--alaari) 31px 34px,
+    var(--sanyan) 34px 40px, var(--gold) 40px 41px, var(--sanyan) 41px 44px);
+}
+
+/* Adire onikò rings as festive lights. One 64px SVG tile, ~600 bytes. */
+.onikò-gold {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e6bd6a' stroke-width='1.1'%3E%3Ccircle cx='16' cy='16' r='7'/%3E%3Ccircle cx='16' cy='16' r='3.6' stroke-dasharray='1.6 1.6'/%3E%3Cpath d='M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2 2M22.5 22.5l2 2M7.5 24.5l2-2M22.5 9.5l2-2' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='1.4' fill='%23e6bd6a'/%3E%3Ccircle cx='48' cy='48' r='1.6' fill='%23e6bd6a'/%3E%3Ccircle cx='48' cy='48' r='5' fill='none' stroke='%23e6bd6a' stroke-width='.9' opacity='.7'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+.hero { position: relative; overflow: hidden; color: #fff; padding: 56px 16px 64px; }
+.hero > * { position: relative; z-index: 1; max-width: 640px; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: 0; }
+.hero h1 { font-size: clamp(2.3rem, 6vw, 3.8rem); font-weight: 600; }
+.hero h1 em { font-style: italic; font-weight: 400; color: var(--gold-bright); }
+.eyebrow { font: 600 12px Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-bright); margin: 0 0 12px; }
+.greet { font-family: Fraunces; font-style: italic; font-size: 1.25rem; color: #f3dfb2; margin: 0 0 6px; }
+.lead { opacity: .9; max-width: 32em; }
+.btns { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+.btn { border-radius: 999px; padding: 12px 20px; font-weight: 600; font-size: 15px; text-decoration: none; }
+.btn--gold { background: var(--gold-bright); color: var(--alaari-deep); }
+.btn--line { border: 1px solid rgba(255,255,255,.5); color: #fff; }
+
+.hero--a { background: radial-gradient(circle at 85% 20%, rgba(200,150,62,.25), transparent 40%), radial-gradient(circle at 10% 90%, rgba(47,74,58,.35), transparent 45%), var(--alaari); }
+.hero--b { background: radial-gradient(120% 90% at 80% 0%, #8f2a37 0%, var(--alaari) 45%, var(--alaari-deep) 100%); }
+.hero--b::before { opacity: .22; }
+.hero--c { background: radial-gradient(120% 90% at 80% 0%, var(--etu-mid) 0%, var(--etu) 55%, #10172e 100%); }
+.hero--c::before { opacity: .28; }
+
+/* Bead garland divider */
+.divider { display: flex; justify-content: center; padding: 28px 0 8px; }
+
+.cardrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; padding: 16px; max-width: 1120px; margin: 0 auto; }
+.card { background: #fffdf9; border: 1px solid #eadfd2; border-radius: 14px; overflow: hidden; }
+.card .art { aspect-ratio: 16/10; background: var(--sanyan); display: grid; place-items: center; position: relative; }
+.card .body { padding: 18px; }
+.card h2 { font-size: 1.4rem; }
+.price { font-family: Fraunces; font-size: 1.5rem; font-weight: 600; color: var(--alaari); }
+.tag { position: absolute; left: 12px; top: 12px; background: var(--etu); color: #f3dfb2; font: 600 11px Inter; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; }
+</style></head><body>
+
+<div class="label">A · current hero</div>
+<section class="hero hero--a">
+  <p class="eyebrow">Christmas 2026</p>
+  <h1>Christmas with Queensgallery</h1>
+  <p class="lead">Rich fruity Christmas cakes and generous hampers, baked to order and delivered anywhere in Ile-Ife.</p>
+</section>
+
+<div class="label">B · àlàárì crimson + gold onikò lights + aso-oke strip</div>
+<div class="asooke"></div>
+<section class="hero hero--b">
+  <style>.hero--b::before { background-image: inherit; }</style>
+  <div style="position:absolute;inset:0;opacity:.22" class="onikò-gold"></div>
+  <p class="greet">Ẹ kú ọdún o!</p>
+  <h1>Christmas, baked <em>with love</em> in Ilé-Ifẹ̀</h1>
+  <p class="lead">Rich fruit cake and generous hampers for the people you'll visit this December.</p>
+  <div class="btns"><a class="btn btn--gold">Shop cakes</a><a class="btn btn--line">Shop hampers</a></div>
+</section>
+<div class="asooke"></div>
+
+<div class="label">C · ẹtù indigo night + gold onikò lights</div>
+<section class="hero hero--c">
+  <div style="position:absolute;inset:0;opacity:.3" class="onikò-gold"></div>
+  <p class="greet">Compliments of the season</p>
+  <h1>Christmas, baked <em>with love</em> in Ilé-Ifẹ̀</h1>
+  <p class="lead">Rich fruit cake and generous hampers for the people you'll visit this December.</p>
+  <div class="btns"><a class="btn btn--gold">Shop cakes</a><a class="btn btn--line">Shop hampers</a></div>
+</section>
+<div class="asooke"></div>
+
+<div class="divider">
+  <svg width="300" height="34" viewBox="0 0 300 34" aria-hidden="true">
+    <path d="M4 6 Q 40 30 76 6 Q 112 30 136 8 M164 8 Q 188 30 224 6 Q 260 30 296 6" fill="none" stroke="#c8963e" stroke-width="1"/>
+    <g fill="#c9472f"><circle cx="22" cy="15" r="3.2"/><circle cx="58" cy="15" r="3.2"/><circle cx="94" cy="15" r="3.2"/><circle cx="124" cy="14" r="3"/><circle cx="176" cy="14" r="3"/><circle cx="206" cy="15" r="3.2"/><circle cx="242" cy="15" r="3.2"/><circle cx="278" cy="15" r="3.2"/></g>
+    <g fill="#c8963e"><circle cx="40" cy="18" r="2.2"/><circle cx="76" cy="7" r="2.2"/><circle cx="112" cy="18" r="2.2"/><circle cx="188" cy="18" r="2.2"/><circle cx="224" cy="7" r="2.2"/><circle cx="260" cy="18" r="2.2"/></g>
+    <path d="M150 2 l2.6 7.4 7.4 2.6 -7.4 2.6 -2.6 7.4 -2.6 -7.4 -7.4 -2.6 7.4 -2.6 z" fill="#c8963e"/>
+  </svg>
+</div>
+<h2 style="text-align:center;font-size:2rem">Hampers <em style="font-weight:400;color:#7a1f2b">for the ones you'll visit</em></h2>
+
+<div class="cardrow">
+  <div class="card"><div class="asooke" style="height:8px"></div><div class="art"><span class="tag">Serves a family</span><span style="font-family:Fraunces;font-size:20px;color:#7a1f2b">[photo]</span></div><div class="body"><h2>Santa for Family</h2><span class="price">₦130,000</span></div></div>
+  <div class="card"><div class="asooke" style="height:8px"></div><div class="art"><span class="tag">For colleagues</span><span style="font-family:Fraunces;font-size:20px;color:#7a1f2b">[photo]</span></div><div class="body"><h2>Santa for Friends</h2><span class="price">₦65,000</span></div></div>
+</div>
+</body></html>
