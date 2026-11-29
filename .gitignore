@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.idea/
+*.iml
+.DS_Store
+.env
+.env.*
+# Kotlin API (later)
+build/
+.gradle/
+out/

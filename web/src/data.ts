@@ -1,0 +1,178 @@
+// Demo data. In the real build all of this comes from the API.
+
+export type Art = "cake" | "hamper" | "basket";
+
+export interface ProductOption {
+  id: string;
+  label: string;
+  price: number;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  category: "Cakes" | "Hampers";
+  blurb: string;
+  options: ProductOption[];
+  contents?: string[];
+  image?: string; // data URL uploaded from the admin; none yet
+  art: Art;
+  visible: boolean;
+}
+
+export const DEFAULT_PRODUCTS: Product[] = [
+  {
+    id: "christmas-cake",
+    name: "Rich Fruity Christmas Cake",
+    category: "Cakes",
+    blurb: "Dark, moist and generously fruited. Baked to order for your Christmas table.",
+    options: [
+      { id: "loaf", label: "Loaf", price: 10000 },
+      { id: "6in", label: "6″ round", price: 20000 },
+      { id: "8in", label: "8″ round", price: 28000 },
+    ],
+    art: "cake",
+    visible: true,
+  },
+  {
+    id: "santa-4-family",
+    name: "Santa 4 Family",
+    category: "Hampers",
+    blurb: "Our biggest hamper: a full Christmas pantry with an 8″ fruit cake at its heart.",
+    options: [{ id: "std", label: "Hamper", price: 130000 }],
+    contents: [
+      "8″ rich fruity Christmas cake",
+      "2L vegetable oil",
+      "Two 2kg Golden Sella Basmati rice",
+      "3 Golden Penny spaghetti",
+      "Quick oats",
+      "Cornflakes",
+      "Custard",
+      "Milk",
+      "Milo",
+      "Blue Band butter",
+      "Honey",
+      "Wine",
+      "Fruit juice",
+      "2 Maryland cookies",
+      "2 crackers",
+      "Complimentary card",
+    ],
+    art: "hamper",
+    visible: true,
+  },
+  {
+    id: "santa-for-friends",
+    name: "Santa for Friends",
+    category: "Hampers",
+    blurb: "A thoughtful gift for friends and colleagues, with a loaf of our Christmas cake.",
+    options: [{ id: "std", label: "Hamper", price: 65000 }],
+    contents: [
+      "Rich fruity Christmas cake (loaf)",
+      "2kg Golden Sella rice",
+      "2 spaghetti",
+      "Cornflakes",
+      "Dano milk",
+      "Milo",
+      "Honey",
+      "Blue Band butter",
+      "Cookies",
+      "Pringles",
+      "Ceres wine",
+      "Complimentary card",
+    ],
+    art: "basket",
+    visible: true,
+  },
+];
+
+// Placeholders until she confirms zones and fees.
+export const DELIVERY_ZONES = [
+  { id: "mainland", label: "Lagos Mainland", fee: 3000 },
+  { id: "island", label: "Lagos Island / VI / Ikoyi", fee: 4000 },
+  { id: "lekki", label: "Lekki / Ajah", fee: 5000 },
+];
+
+export const DELIVERY_DATES = ["2026-12-15", "2026-12-17", "2026-12-19", "2026-12-21", "2026-12-23", "2026-12-24"];
+export const ORDER_DEADLINE = "2026-12-20";
+
+export type OrderStatus = "Paid" | "Out for delivery" | "Delivered" | "Cancelled";
+
+export interface OrderItem {
+  productId: string;
+  name: string;
+  optionLabel: string;
+  price: number;
+  qty: number;
+}
+
+export interface Order {
+  ref: string;
+  createdAt: string;
+  items: OrderItem[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  status: OrderStatus;
+  customer: { name: string; phone: string; email: string };
+  isGift: boolean;
+  recipient?: { name: string; phone: string };
+  cardMessage?: string;
+  fulfilment: "delivery" | "pickup";
+  zone?: string;
+  address?: string;
+  date: string;
+  notes?: string;
+}
+
+export const SAMPLE_ORDERS: Order[] = [
+  {
+    ref: "QG-24817",
+    createdAt: "2026-11-28T09:12:00+01:00",
+    items: [{ productId: "santa-4-family", name: "Santa 4 Family", optionLabel: "Hamper", price: 130000, qty: 1 }],
+    subtotal: 130000,
+    deliveryFee: 5000,
+    total: 135000,
+    status: "Paid",
+    customer: { name: "Adaeze Okafor", phone: "0803 555 0142", email: "adaeze@example.com" },
+    isGift: true,
+    recipient: { name: "Mrs. Funmi Bello", phone: "0812 555 0199" },
+    cardMessage: "Merry Christmas from all of us at Okafor & Co. Thank you for a wonderful year!",
+    fulfilment: "delivery",
+    zone: "Lekki / Ajah",
+    address: "14 Admiralty Way, Lekki Phase 1",
+    date: "2026-12-21",
+  },
+  {
+    ref: "QG-24803",
+    createdAt: "2026-11-27T18:40:00+01:00",
+    items: [
+      { productId: "christmas-cake", name: "Rich Fruity Christmas Cake", optionLabel: "8″ round", price: 28000, qty: 1 },
+      { productId: "christmas-cake", name: "Rich Fruity Christmas Cake", optionLabel: "Loaf", price: 10000, qty: 2 },
+    ],
+    subtotal: 48000,
+    deliveryFee: 0,
+    total: 48000,
+    status: "Out for delivery",
+    customer: { name: "Tunde Adeyemi", phone: "0905 555 0110", email: "tunde@example.com" },
+    isGift: false,
+    fulfilment: "pickup",
+    date: "2026-12-17",
+  },
+  {
+    ref: "QG-24779",
+    createdAt: "2026-11-26T12:05:00+01:00",
+    items: [{ productId: "santa-for-friends", name: "Santa for Friends", optionLabel: "Hamper", price: 65000, qty: 3 }],
+    subtotal: 195000,
+    deliveryFee: 3000,
+    total: 198000,
+    status: "Delivered",
+    customer: { name: "Chioma Eze", phone: "0816 555 0177", email: "chioma@example.com" },
+    isGift: false,
+    cardMessage: "Season's greetings!",
+    fulfilment: "delivery",
+    zone: "Lagos Mainland",
+    address: "22 Allen Avenue, Ikeja",
+    date: "2026-12-15",
+  },
+];

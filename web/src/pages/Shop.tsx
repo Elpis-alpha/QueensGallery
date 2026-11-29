@@ -1,0 +1,94 @@
+import { useState } from "react";
+import { ProductArt } from "../components/Art";
+import { ORDER_DEADLINE, type Product } from "../data";
+import { longDate, naira } from "../format";
+import { useStore } from "../store";
+
+function ProductCard({ product, wide }: { product: Product; wide?: boolean }) {
+  const { addToCart } = useStore();
+  const [optionId, setOptionId] = useState(product.options[0].id);
+  const option = product.options.find((o) => o.id === optionId) ?? product.options[0];
+
+  return (
+    <article className={"card" + (wide ? " card--wide" : "")}>
+      <ProductArt product={product} className="card__art" />
+      <div className="card__body">
+        <h3 className="card__title">{product.name}</h3>
+        <p className="card__blurb">{product.blurb}</p>
+
+        {product.options.length > 1 && (
+          <div className="chips" role="radiogroup" aria-label="Size">
+            {product.options.map((o) => (
+              <button
+                key={o.id}
+                role="radio"
+                aria-checked={o.id === optionId}
+                className={"chip" + (o.id === optionId ? " is-on" : "")}
+                onClick={() => setOptionId(o.id)}
+              >
+                <span>{o.label}</span>
+                <span className="chip__price">{naira(o.price)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {product.contents && (
+          <details className="contents">
+            <summary>What's inside ({product.contents.length} items)</summary>
+            <ul>{product.contents.map((c) => <li key={c}>{c}</li>)}</ul>
+          </details>
+        )}
+
+        <div className="card__buy">
+          <span className="price">{naira(option.price)}</span>
+          <button className="btn btn--primary" onClick={() => addToCart(product.id, option.id)}>Add to cart</button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function Shop() {
+  const { products } = useStore();
+  const visible = products.filter((p) => p.visible);
+  const groups = (["Cakes", "Hampers"] as const)
+    .map((cat) => ({ cat, items: visible.filter((p) => p.category === cat) }))
+    .filter((g) => g.items.length);
+
+  return (
+    <main>
+      <section className="hero">
+        <div className="wrap hero__inner">
+          <p className="eyebrow">Christmas 2026</p>
+          <h1>Christmas with Queensgallery</h1>
+          <p className="hero__lead">
+            Rich fruity Christmas cakes and generous hampers, baked and packed to order. Delivered to your door or theirs.
+          </p>
+          <div className="hero__cta">
+            <a className="btn btn--light" href="#Cakes" onClick={(e) => { e.preventDefault(); document.getElementById("Cakes")?.scrollIntoView({ behavior: "smooth" }); }}>Shop cakes</a>
+            <a className="btn btn--outline-light" href="#Hampers" onClick={(e) => { e.preventDefault(); document.getElementById("Hampers")?.scrollIntoView({ behavior: "smooth" }); }}>Shop hampers</a>
+          </div>
+          <p className="hero__note">Order by {longDate(ORDER_DEADLINE)} for Christmas delivery</p>
+        </div>
+      </section>
+
+      <section className="steps wrap">
+        <div><span className="steps__n">1</span><p><strong>Choose</strong> a cake or hamper</p></div>
+        <div><span className="steps__n">2</span><p><strong>Pay securely</strong> by card, transfer or OPay</p></div>
+        <div><span className="steps__n">3</span><p><strong>We deliver</strong> on the day you pick, with your card message</p></div>
+      </section>
+
+      {groups.map((g) => (
+        <section key={g.cat} id={g.cat} className="wrap shelf">
+          <h2 className="shelf__title">{g.cat}</h2>
+          <div className="grid">{g.items.map((p) => <ProductCard key={p.id} product={p} wide={g.items.length === 1} />)}</div>
+        </section>
+      ))}
+
+      {groups.length === 0 && (
+        <section className="wrap shelf"><p className="muted">Nothing on the shelf right now. Check back soon.</p></section>
+      )}
+    </main>
+  );
+}
