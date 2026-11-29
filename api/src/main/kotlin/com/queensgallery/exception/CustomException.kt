@@ -1,0 +1,17 @@
+package com.queensgallery.exception
+
+data class BadRequestException(override val message: String? = null) : RuntimeException(message)
+data class UnauthorizedAccessException(override val message: String? = null) : RuntimeException(message)
+data class AccessNotAllowedException(override val message: String? = null) : RuntimeException(message)
+data class UnableToLocateRecordException(override val message: String? = null) : RuntimeException(message)
+data class InvalidOtpException(override val message: String? = null) : RuntimeException(message)
+data class OtpExpiredException(override val message: String? = null) : RuntimeException(message)
+data class IncorrectPasswordException(override val message: String? = null) : RuntimeException(message)
+data class ApiErrorException(override val message: String? = null) : RuntimeException(message)
+data class SuspectedMalfunction(override val message: String? = null) : RuntimeException(message)
+data class NotSufficientFundsException(override val message: String? = null) : RuntimeException(message)
+data class DuplicateTransactionException(override val message: String? = null) : RuntimeException(message)
+data class RecordAlreadyExistException(override val message: String? = null) : RuntimeException(message)
+data class UnrecognisedDeviceException(override val message: String? = null) : RuntimeException(message)
+data class IdentityMismatchException(override val message: String? = null) : RuntimeException(message)
+data class RateLimitExceededException(override val message: String? = null) : RuntimeException(message)

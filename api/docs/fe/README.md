@@ -1,0 +1,93 @@
+# API guide
+
+For the website in `../web`. Each feature has a section.
+
+## Conventions
+
+- **Base URL:** `{host}/{stage}/...`, where `stage` is `dev` or `prod`. A wrong stage returns HTTP 404.
+- **Always HTTP 200.** Branch on `responseCode`; `"00"` is the only success. Show `responseMessage`: it is written for the buyer or the owner.
+- **Responses:** `{ "responseCode": "00", "responseMessage": "...", "data": {...} }`.
+- **Codes:** `106` a field failed its rule or a business check (the message says which), `25` not found, `117` already exists, `22` something went wrong.
+- **Money** is in naira as a number (`10000.00`). **Dates** are `yyyy-MM-dd`. **Phones** come back as `+234…`.
+- **No auth yet.** Every route is public until owner sign-in is added. Routes marked *owner* must be protected before launch.
+
+## Products
+
+**`GET product`** → `data[]` of products:
+```json
+{ "productId": 100, "code": "christmas-cake", "name": "Rich Fruity Christmas Cake", "category": "Cakes",
+  "blurb": "...", "art": "cake", "imageUrl": null, "visible": true,
+  "options": [{ "productOptionId": 100, "code": "loaf", "label": "Loaf", "price": 10000.00 }],
+  "contents": ["..."] }
+```
+It lists hidden products too. The shop should filter on `visible` until auth separates the shop and owner views.
+
+**`GET product/{productId}`** → one product. `25`: not found.
+
+**`POST product/create`** *(owner)*
+```json
+{ "name": "Rich Fruity Christmas Cake", "category": "Cakes", "blurb": "...", "art": "cake", "imageUrl": null, "visible": true,
+  "options": [{ "label": "Loaf", "price": 10000 }, { "label": "6\" round", "price": 20000 }],
+  "contents": [] }
+```
+→ the product. Its code comes from the name, and each size's code from its label. `117`: a product with this name exists. `106`: two sizes share a name, or a field failed.
+
+**`POST product/update`** *(owner)*: the whole product as it should be, with `productId`.
+- Send each existing size back **with its `code`** to change it in place. Its id stays the same, so carts and old orders still match.
+- A size without a `code` is new.
+- A size you leave out is removed.
+- `contents` replaces the old list.
+
+## Settings
+
+**`GET setting`** → the shop settings. Public, because checkout needs the bands, dates and contact:
+```json
+{ "shopLatitude": 7.496556, "shopLongitude": 4.518722, "pickupAddress": "...", "noticeDays": 1,
+  "orderDeadline": "2026-12-20", "lastDate": null, "whatsapp": "+2348031234567", "phone": null, "instagram": "queensgallery_ng",
+  "bands": [{ "upToKm": 3.0, "fee": 1000.00 }, { "upToKm": 15.0, "fee": 3500.00 }] }
+```
+
+**`POST setting/update`** *(owner)*: the whole Settings page; `bands` replaces the old list.
+- Phones may be typed `0803…` or `+234…`.
+- Instagram may be `@name`, `name` or a profile link.
+- `106`: a bad number, two bands with the same distance, or a last delivery day before the last day to order.
+
+## Orders
+
+**`POST order/create`** (checkout, public)
+```json
+{ "customerName": "Kemi Ade", "customerPhone": "0803 123 4567", "customerEmail": "kemi@example.com",
+  "isGift": true, "recipientName": "Aunty Bisi", "recipientPhone": "0812 000 0000", "surprise": false,
+  "cardMessage": "Merry Christmas!", "fulfilment": "DELIVERY",
+  "latitude": 7.4762, "longitude": 4.5701, "address": "Blue gate after the mosque, Mayfair", "notes": "Call at the junction",
+  "date": "2026-12-21",
+  "items": [{ "productId": 100, "productOptionId": 100, "quantity": 2 }] }
+```
+→ the order, with:
+- `status: "AWAITING_PAYMENT"` and its `ref` (`QG-12345`);
+- `subtotal`, `deliveryFee`, `distanceKm` and `total`;
+- `items[]`, each with `name`, `optionLabel`, `price`, `quantity` and `lineTotal`.
+
+Rules:
+- **Never send prices or totals.** The server takes them from the database and works out the delivery fee from the pin and the bands.
+- For `PICKUP`, leave out `latitude`, `longitude` and `address`.
+- The buyer's phone may be Nigerian, or international starting with `+`.
+- `106` explains what to fix:
+  - an item that's hidden or gone;
+  - a date before today plus the notice days, or after the last day;
+  - orders closed;
+  - a pin outside the delivery area, or a missing pin or address;
+  - a gift without a recipient, or without a Nigerian recipient number.
+- **Coming next:** this will also return the Paystack checkout link, and the order turns `PAID` when Paystack confirms.
+
+**`GET order/{ref}`** (confirmation page) → the order. `25`: not found. *Before launch, this will need the buyer's email or phone as well.*
+
+**`GET order`** *(owner)* → `data[]` of orders, newest first, with their items.
+
+**`POST order/update`** *(owner)*: `{ "orderId": 100, "status": "OUT_FOR_DELIVERY" }`.
+- Delivery: `PAID` → `OUT_FOR_DELIVERY` → `DELIVERED`.
+- Pickup: `PAID` → `READY_FOR_PICKUP` → `COLLECTED`.
+- `CANCELLED` from `AWAITING_PAYMENT` or `PAID`. Cancelling doesn't refund the buyer: refund from the Paystack dashboard.
+- `106`: not a next step (skipping one, or setting `PAID` by hand), or the order changed in the meantime.
+
+**Statuses:** `AWAITING_PAYMENT`, `PAID`, `OUT_FOR_DELIVERY`, `DELIVERED`, `READY_FOR_PICKUP`, `COLLECTED`, `CANCELLED`.

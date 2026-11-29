@@ -1,0 +1,47 @@
+# Deployment
+
+The plan is Docker on the VPS: Docker Compose, with Caddy for HTTPS and the API's memory capped. The Dockerfile and compose file aren't written yet. The template's Lambda packaging still works as a fallback.
+
+## Build
+
+`./gradlew clean bootJar` gives `build/libs/queensgallery-<version>.jar` (JDK 21; Gradle downloads it if missing). For Lambda instead, `./gradlew clean lambdaZip` gives `build/distributions/queensgallery-<version>-lambda.zip`.
+
+## Configuration
+
+Keys are Spring property names.
+- **Locally:** they live in `application-dev.properties` as `<prefix>.<stage>.<rest>` (see `application-example.properties`).
+- **On the VPS:** pass them as environment variables (`DATASOURCE_URL`, …) or a mounted properties file.
+- **On Lambda:** a Secrets Manager secret `queensgallery/<stage>` with the bare keys:
+
+```json
+{
+  "datasource.url": "jdbc:postgresql://<host>:5432/<db>",
+  "datasource.username": "",
+  "datasource.password": "",
+  "smtp.apikey": "",
+  "smtp.fromEmail": "",
+  "smtp.fromName": "",
+  "scheduler.key": "<long random string>",
+  "admin.bootstrap.email": "",
+  "admin.bootstrap.firstName": "",
+  "admin.bootstrap.lastName": ""
+}
+```
+
+`admin.bootstrap.*` creates the owner account on the first start against an empty database and emails her a temporary password, so mail must work by then. Later starts ignore these keys.
+
+Paystack and Brevo keys get added here when those are built.
+
+## Routes
+
+Routes are `/{stage}/...`, e.g. `/prod/product`. The exceptions are `/docs`, `/swagger-ui.html`, `/v3/api-docs` and `/webhook/...`, where the Paystack webhook will live.
+
+## Scheduled jobs
+
+None yet. `SchedulerKeyGuard` and `scheduler.key` are kept for the first one: it runs when a cron call hits its route with the header `X-Dispatch-Key: <scheduler.key>`.
+
+## Migrations
+
+SQL lives in `src/main/resources/db/migration/V<n>__<name>.sql`, applied in version order. The latest is `V10__seed_christmas_catalogue.sql`, which is data only. Run each new file against the database **before** deploying the code that needs it, or set `spring.flyway.enabled=true` to have the app migrate on startup.
+
+The database is Prisma Postgres, whose free plan has no backups, so add a nightly `pg_dump` on the VPS.

@@ -1,0 +1,53 @@
+package com.queensgallery.config
+
+import org.springframework.boot.context.properties.ConfigurationProperties
+
+/**
+ * Bound from Secrets Manager (deployed) or application-dev.properties (local).
+ * New key: add a field here, add it to each stage's secret and to application-example.properties.
+ */
+@ConfigurationProperties(prefix = "datasource")
+data class DatasourceProperties(
+    val url: String,
+    val username: String,
+    val password: String,
+    val driverClassName: String = "org.postgresql.Driver",
+    val defaultAutoCommit: Boolean = true,
+    val hikari: HikariProperties = HikariProperties(),
+)
+
+data class HikariProperties(
+    val connectionTestQuery: String = "SELECT 1",
+    val transactionIsolation: String = "TRANSACTION_READ_COMMITTED",
+    val maximumPoolSize: Int = 10,
+    val minimumIdle: Int = 2,
+)
+
+@ConfigurationProperties(prefix = "app")
+data class AppProps(
+    val stage: String = "dev",
+)
+
+@ConfigurationProperties(prefix = "smtp")
+data class SmtpProps(
+    val apikey: String? = null,
+    val fromEmail: String? = null,
+    val fromName: String? = null,
+)
+
+@ConfigurationProperties(prefix = "scheduler")
+data class SchedulerProps(
+    /** Shared secret every EventBridge-called route requires in X-Dispatch-Key. Unset = refused. */
+    val key: String? = null,
+)
+
+@ConfigurationProperties(prefix = "admin")
+data class AdminProps(
+    val bootstrap: BootstrapSection = BootstrapSection(),
+) {
+    data class BootstrapSection(
+        val email: String? = null,
+        val firstName: String? = null,
+        val lastName: String? = null,
+    )
+}

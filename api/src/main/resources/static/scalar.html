@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>queensgallery API Reference</title>
+</head>
+<body>
+    <!-- Scalar API reference over the same spec Swagger UI uses (/v3/api-docs). Loaded from the CDN
+         for the same reason as swagger-ui.html: bundled assets don't serve under the Lambda container. -->
+    <div id="app"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.72.4/dist/browser/standalone.js"></script>
+    <script>
+        Scalar.createApiReference('#app', {
+            url: window.location.origin + '/v3/api-docs',
+            theme: 'default',   // colours come from the lavender palette in customCss
+            darkMode: true,
+            layout: 'modern',
+            tagsSorter: 'alpha',
+            operationsSorter: 'method',
+            defaultOpenAllTags: false,
+            hideClientButton: false,
+            persistAuth: true,
+            // Generated snippets default to curl; Kotlin/JS/Python stay available in the dropdown.
+            defaultHttpClient: { targetKey: 'shell', clientKey: 'curl' },
+            customCss: `
+                /* Lavender dark palette. */
+                .dark-mode {
+                    --scalar-background-1: #1e1d2e !important;
+                    --scalar-background-2: #252439 !important;
+                    --scalar-background-3: #2e2c46 !important;
+                    --scalar-background-accent: #b8a6f51f !important;
+                    --scalar-border-color: #37355a !important;
+                    --scalar-color-1: #e8e5f7 !important;
+                    --scalar-color-2: #b6b1d4 !important;
+                    --scalar-color-3: #8a85ab !important;
+                    --scalar-color-accent: #b8a6f5 !important;
+                    --scalar-sidebar-background-1: #1a1928 !important;
+                    --scalar-sidebar-border-color: #37355a !important;
+                    --scalar-sidebar-color-1: #e8e5f7 !important;
+                    --scalar-sidebar-color-2: #b6b1d4 !important;
+                    --scalar-sidebar-color-active: #cfc3fa !important;
+                    --scalar-sidebar-item-hover-background: #2a2840 !important;
+                    --scalar-sidebar-item-active-background: #b8a6f526 !important;
+                    --scalar-sidebar-search-background: #252439 !important;
+                    --scalar-sidebar-search-border-color: #37355a !important;
+                }
+
+                /* Wrap long values (tokens) in every editor instead of widening the pane. CodeMirror
+                   keeps its content from shrinking unless line wrapping is on, hence flex-shrink. */
+                .scalar-app .cm-content {
+                    white-space: pre-wrap !important;
+                    word-break: break-all !important;
+                    overflow-wrap: anywhere !important;
+                    flex-shrink: 1 !important;
+                    min-width: 0 !important;
+                }
+                .scalar-app .cm-line { word-break: break-all !important; }
+            `
+        });
+    </script>
+</body>
+</html>

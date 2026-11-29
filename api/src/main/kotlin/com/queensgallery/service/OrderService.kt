@@ -1,0 +1,216 @@
+package com.queensgallery.service
+
+import com.queensgallery.exception.BadRequestException
+import com.queensgallery.exception.SuspectedMalfunction
+import com.queensgallery.exception.UnableToLocateRecordException
+import com.queensgallery.model.entity.Order
+import com.queensgallery.model.entity.OrderItem
+import com.queensgallery.model.request.OrderCreateRequest
+import com.queensgallery.model.request.OrderUpdateRequest
+import com.queensgallery.model.response.BaseDataResponse
+import com.queensgallery.model.response.OrderItemResponse
+import com.queensgallery.model.response.OrderResponse
+import com.queensgallery.repository.database.OrderRepository
+import com.queensgallery.repository.database.ProductRepository
+import com.queensgallery.repository.database.SettingRepository
+import com.queensgallery.utility.GeoUtil
+import com.queensgallery.utility.PhoneUtil
+import com.queensgallery.utility.constant.Fulfilment
+import com.queensgallery.utility.constant.OrderStatus
+import io.github.oshai.kotlinlogging.KotlinLogging
+import org.springframework.stereotype.Service
+import java.math.BigDecimal
+import java.time.Clock
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.util.Locale
+import kotlin.random.Random
+
+@Service
+class OrderService(
+    private val orderRepository: OrderRepository,
+    private val productRepository: ProductRepository,
+    private val settingRepository: SettingRepository,
+    private val clock: Clock,
+) {
+    private val logger = KotlinLogging.logger {}
+
+    /**
+     * Checkout. Every price comes from the database and the delivery fee from the pin, never from the browser.
+     * The order starts AWAITING_PAYMENT.
+     */
+    fun create(request: OrderCreateRequest): BaseDataResponse {
+        val setting = settingRepository.read() ?: throw SuspectedMalfunction("Shop settings are missing.")
+        val today = LocalDate.now(clock)
+        val isDelivery = request.fulfilment == Fulfilment.DELIVERY
+        val kind = if (isDelivery) "delivery" else "pickup"
+
+        setting.settingOrderDeadline?.let { LocalDate.parse(it) }?.let { deadline ->
+            if (today > deadline) throw BadRequestException("Sorry, we stopped taking orders on ${pretty(deadline)}.")
+        }
+        val date = try {
+            LocalDate.parse(request.date)
+        } catch (_: DateTimeParseException) {
+            throw BadRequestException("Choose a $kind date.")
+        }
+        val earliest = today.plusDays((setting.settingNoticeDays ?: 0).toLong())
+        if (date < earliest) throw BadRequestException("The earliest $kind date is ${pretty(earliest)}.")
+        setting.settingLastDate?.let { LocalDate.parse(it) }?.let { last ->
+            if (date > last) throw BadRequestException("The last $kind date is ${pretty(last)}.")
+        }
+
+        val customerPhone = PhoneUtil.any(request.customerPhone)
+            ?: throw BadRequestException("Enter a number like 0803 123 4567, or with the country code if you're abroad (+44…).")
+        val recipientName = request.recipientName?.trim()?.ifEmpty { null }
+        val recipientPhone = if (request.isGift) {
+            if (recipientName == null) throw BadRequestException("Who is the gift for?")
+            PhoneUtil.nigerian(request.recipientPhone)
+                ?: throw BadRequestException("Enter the recipient's Nigerian number, like 0803 123 4567.")
+        } else null
+
+        val items = priceItems(request)
+        val subtotal = items.fold(BigDecimal.ZERO) { sum, item -> sum + item.orderItemPrice!! * item.orderItemQuantity!!.toBigDecimal() }
+
+        var distanceKm: Double? = null
+        var deliveryFee = BigDecimal.ZERO
+        if (isDelivery) {
+            val lat = request.latitude ?: throw BadRequestException("Place the pin on the map where we should deliver.")
+            val lng = request.longitude ?: throw BadRequestException("Place the pin on the map where we should deliver.")
+            if (request.address.isNullOrBlank()) throw BadRequestException("Tell us the address, or the nearest landmark.")
+            val km = GeoUtil.distanceKm(setting.settingShopLatitude!!, setting.settingShopLongitude!!, lat, lng)
+            val band = settingRepository.readBands().firstOrNull { it.deliveryBandUpToKm != null && km.toBigDecimal() <= it.deliveryBandUpToKm }
+                ?: throw BadRequestException("That spot is $km km away, outside our delivery area. Choose pickup, or contact us to arrange it.")
+            distanceKm = km
+            deliveryFee = band.deliveryBandFee!!
+        }
+
+        val order = Order(
+            orderCustomerName = request.customerName.trim(),
+            orderCustomerPhone = customerPhone,
+            orderCustomerEmail = request.customerEmail.trim().lowercase(),
+            orderIsGift = request.isGift,
+            orderRecipientName = if (request.isGift) recipientName else null,
+            orderRecipientPhone = recipientPhone,
+            orderSurprise = request.isGift && request.surprise,
+            orderCardMessage = request.cardMessage?.trim()?.ifEmpty { null },
+            orderFulfilment = request.fulfilment,
+            orderLatitude = if (isDelivery) request.latitude else null,
+            orderLongitude = if (isDelivery) request.longitude else null,
+            orderDistanceKm = distanceKm,
+            orderAddress = if (isDelivery) request.address?.trim() else null,
+            orderNotes = request.notes?.trim()?.ifEmpty { null },
+            orderDate = date.toString(),
+            orderSubtotal = subtotal,
+            orderDeliveryFee = deliveryFee,
+            orderTotal = subtotal + deliveryFee,
+            orderStatus = OrderStatus.AWAITING_PAYMENT,
+        )
+
+        // A short ref the owner can read out on the phone. On the rare clash, try another.
+        repeat(REF_ATTEMPTS) {
+            order.orderRef = "QG-" + Random.nextInt(10000, 100000)
+            val created = orderRepository.create(order, items)
+            if (created != null) {
+                // TODO: start the Paystack payment here and return its checkout link with the order.
+                return BaseDataResponse("00", "Order created.", toResponse(created, items))
+            }
+        }
+        logger.error { "Could not find a free order ref after $REF_ATTEMPTS attempts" }
+        throw SuspectedMalfunction("We couldn't place your order. Please try again.")
+    }
+
+    // TODO: this is public so the confirmation page can show the order, and refs are short enough to guess.
+    // Before launch, ask for the buyer's email or phone with the ref, or return less here.
+    fun read(orderRef: String): BaseDataResponse {
+        val order = orderRepository.readByRef(orderRef.trim()) ?: throw UnableToLocateRecordException("Order not found.")
+        return BaseDataResponse("00", "Success", toResponse(order, orderRepository.readItems(listOf(order.orderId!!))))
+    }
+
+    // TODO: owner only, once auth exists.
+    fun list(): BaseDataResponse {
+        val orders = orderRepository.readAll()
+        val items = orderRepository.readItems(orders.mapNotNull { it.orderId }).groupBy { it.orderItemOrderId }
+        return BaseDataResponse("00", "Success", orders.map { toResponse(it, items[it.orderId].orEmpty()) })
+    }
+
+    /** The owner moving an order on. Delivery: PAID, OUT_FOR_DELIVERY, DELIVERED. Pickup: PAID, READY_FOR_PICKUP, COLLECTED. */
+    // TODO: owner only, once auth exists. Cancelling a PAID order doesn't refund it: she refunds from the Paystack dashboard.
+    fun update(request: OrderUpdateRequest): BaseDataResponse {
+        val order = orderRepository.readById(request.orderId!!) ?: throw UnableToLocateRecordException("Order not found.")
+        val to = request.status.trim().uppercase()
+        if (!OrderStatus.canMove(order.orderFulfilment, order.orderStatus, to)) {
+            throw BadRequestException("A ${label(order.orderStatus)} order can't be marked ${label(to)}.")
+        }
+        val updated = orderRepository.updateStatus(order.orderId!!, order.orderStatus!!, to)
+            ?: throw BadRequestException("This order changed while you were looking at it. Refresh and try again.")
+        return BaseDataResponse("00", "Order updated.", toResponse(updated, orderRepository.readItems(listOf(updated.orderId!!))))
+    }
+
+    /** Looks up each cart line, refusing anything hidden, removed or mismatched, and copies its name, size and price. */
+    private fun priceItems(request: OrderCreateRequest): List<OrderItem> {
+        val options = productRepository.readOptionsByIds(request.items.mapNotNull { it.productOptionId }.distinct())
+            .associateBy { it.productOptionId }
+        val products = productRepository.readByIds(request.items.mapNotNull { it.productId }.distinct())
+            .associateBy { it.productId }
+        return request.items.map { line ->
+            val product = products[line.productId]?.takeIf { it.productVisible == true }
+                ?: throw BadRequestException("Something in your cart is no longer available. Please check your cart.")
+            val option = options[line.productOptionId]?.takeIf { it.productOptionProductId == product.productId }
+                ?: throw BadRequestException("A size of ${product.productName} in your cart is no longer available.")
+            OrderItem(
+                orderItemProductId = product.productId,
+                orderItemProductOptionId = option.productOptionId,
+                orderItemProductName = product.productName,
+                orderItemOptionLabel = option.productOptionLabel,
+                orderItemPrice = option.productOptionPrice,
+                orderItemQuantity = line.quantity,
+            )
+        }
+    }
+
+    private fun toResponse(order: Order, items: List<OrderItem>) = OrderResponse(
+        orderId = order.orderId,
+        ref = order.orderRef,
+        status = order.orderStatus,
+        fulfilment = order.orderFulfilment,
+        date = order.orderDate,
+        customerName = order.orderCustomerName,
+        customerPhone = order.orderCustomerPhone,
+        customerEmail = order.orderCustomerEmail,
+        isGift = order.orderIsGift,
+        recipientName = order.orderRecipientName,
+        recipientPhone = order.orderRecipientPhone,
+        surprise = order.orderSurprise,
+        cardMessage = order.orderCardMessage,
+        latitude = order.orderLatitude,
+        longitude = order.orderLongitude,
+        distanceKm = order.orderDistanceKm,
+        address = order.orderAddress,
+        notes = order.orderNotes,
+        subtotal = order.orderSubtotal,
+        deliveryFee = order.orderDeliveryFee,
+        total = order.orderTotal,
+        paidAt = order.orderPaidAt,
+        createdAt = order.orderCreatedAt,
+        items = items.map {
+            OrderItemResponse(
+                productId = it.orderItemProductId,
+                productOptionId = it.orderItemProductOptionId,
+                name = it.orderItemProductName,
+                optionLabel = it.orderItemOptionLabel,
+                price = it.orderItemPrice,
+                quantity = it.orderItemQuantity,
+                lineTotal = it.orderItemPrice?.multiply(it.orderItemQuantity?.toBigDecimal() ?: BigDecimal.ONE),
+            )
+        },
+    )
+
+    private fun pretty(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.UK))
+
+    private fun label(status: String?): String = status?.lowercase()?.replace('_', ' ') ?: "unknown"
+
+    companion object {
+        private const val REF_ATTEMPTS = 5
+    }
+}

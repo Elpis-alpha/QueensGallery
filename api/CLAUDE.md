@@ -1,0 +1,119 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository. The monorepo's own notes (the owner, the catalogue, decisions, open questions) are in `../CLAUDE.md`.
+
+## Overview
+
+The API behind the Queensgallery shop (`../web`), a home bakery in Ile-Ife: products with sizes and hamper contents, guest checkout and orders, and the shop settings (shop pin, delivery fee bands, notice days, order deadline, contact). Called by the shop's public pages and by the owner's admin pages.
+
+Kotlin 2.3 / Spring Boot 4.1 / JDK 21. Postgres (Prisma Postgres) via **JDBI v3 with raw SQL** (no JPA). Planned deployment: Docker on a VPS. The template's Lambda handler and `lambdaZip` still work.
+
+This started from the Qucoon base template, which is a guide to how our code looks. Change or delete anything that doesn't suit this project.
+
+| Integration | Purpose | Entry point |
+| --- | --- | --- |
+| Paystack | Payments (card, transfer, USSD, OPay) | Not built yet: initialize at checkout, verify by webhook |
+| Brevo (SMTP) | Order emails, the owner's temporary password | `utility/messaging/MailUtil` (still the template's SendGrid code; switch to Brevo SMTP) |
+
+## Build, run, test
+
+```sh
+./gradlew bootRun                  # local; forces --spring.profiles.active=dev (needs local application-dev.properties)
+./gradlew test                     # JUnit
+./gradlew test --tests "*OrderServiceTest"
+./gradlew clean bootJar            # the jar for Docker
+./gradlew clean lambdaZip          # Lambda package, if ever needed
+```
+
+- API docs: `/swagger-ui.html`, `/docs`, `/v3/api-docs`.
+- Tests must not need Spring context, DB, or network. Build the service with `support/Fixture` (every constructor dependency Mockito-mocked; pass real ones, like a fixed `Clock`, in `real`). For checked exceptions use `doAnswer { throw … }`, not `doThrow`.
+
+## Configuration
+
+- `app.stage` (`dev`|`prod`) drives everything. Routes are `/{stage}/…`.
+- `src/main/resources/application-example.properties` (committed, keys only) is the template for the local file. Add every new key there too.
+- Local: gitignored `src/main/resources/application-dev.properties` holds both stages as `<prefix>.<stage>.<rest>`; `config/StageAwarePropertyResolver` maps the active stage to bare keys.
+- New key: add a field to the `*Props` class in `config/AppProperties.kt`, register it in `AppBeansConfig`, and add it to `application-example.properties` and `docs/DEPLOYMENT.md`.
+
+| Class (prefix) | Keys |
+| --- | --- |
+| `AppProps` (`app`) | `stage` |
+| `DatasourceProperties` (`datasource`) | `url`, `username`, `password`, `hikari.*` |
+| `SmtpProps` (`smtp`) | `apikey`, `fromEmail`, `fromName` |
+| `SchedulerProps` (`scheduler`) | `key`: shared secret for cron-called routes, sent as `X-Dispatch-Key` (`SchedulerKeyGuard`); unset = those routes refuse everything. No jobs yet |
+| `AdminProps` (`admin`) | `bootstrap.email`, `bootstrap.firstName`, `bootstrap.lastName` (the owner's account) |
+
+`AppBeansConfig` also provides the business `Clock` (Africa/Lagos). Use it for "today", never `LocalDate.now()`.
+
+## Request pipeline
+
+1. `StageEnforcementFilter`: routes are `/{stage}/…`; a wrong stage gets a 404. Unstaged routes (e.g. `/webhook/…` for Paystack) must be in `EXCLUDED_PATHS`.
+2. `RequestResponseLoggingFilter`: logs + `qg_audit_log`, redacted via `LogRedactor`. Add any new secret field names to `SensitiveDetails.SENSITIVE_PARAMETERS`.
+
+**No auth yet: every route is public.** The owner-only routes (product create/update, order list/update, setting update) carry `TODO` comments. The plan is one owner login built on `qg_admin` / `qg_admin_auth` (no roles, no approval steps).
+
+## The shop
+
+| Feature | Route base | Code |
+| --- | --- | --- |
+| Products, sizes, hamper contents | `/{stage}/product` | `ProductController` → `ProductService` → `ProductRepository` |
+| Shop settings and delivery bands (one row, seeded) | `/{stage}/setting` | `SettingController` → `SettingService` → `SettingRepository` |
+| Checkout and orders | `/{stage}/order` | `OrderController` → `OrderService` → `OrderRepository` |
+
+Rules that matter:
+- **Prices are never taken from the client.** `OrderService.create` looks up each size, refuses hidden or mismatched items, copies name/size/price into `qg_order_item`, and works out the delivery fee: `GeoUtil.distanceKm` from the shop pin, then the first band with `km <= upToKm`. Beyond the last band = refused. Same rules as `web/src/geo.ts`.
+- **Dates:** earliest = today (Lagos) + `noticeDays`; latest = `lastDate` if set; after `orderDeadline`, checkout is closed.
+- **Phones:** `PhoneUtil` mirrors `web/src/phone.ts`. Buyer: Nigerian or international with `+`. Gift recipient: Nigerian only. Stored as `+234…`.
+- **Order refs** are `QG-` + 5 digits, retried on a clash. Short enough to read on the phone, and so guessable: `GET order/{ref}` must be protected before launch (TODO in `OrderService.read`).
+- **Statuses** (`utility/constant/OrderStatus`): delivery `PAID → OUT_FOR_DELIVERY → DELIVERED`, pickup `PAID → READY_FOR_PICKUP → COLLECTED`, `CANCELLED` from `AWAITING_PAYMENT` or `PAID`. `PAID` is set only by the payment. Updates are conditional on the status the owner saw.
+- **Sizes keep their ids:** product update matches sizes by `code`, updating in place, adding new ones and soft-deleting missing ones, so carts and `qg_order_item` foreign keys stay valid. Contents and delivery bands are replaced (old rows soft-deleted).
+- **First admin** (`AdminBootstrapService`): the owner's account, created on startup only while `qg_admin` has no rows, from `admin.bootstrap.*`, with an emailed temporary password.
+
+## Still to build
+
+1. Paystack: initialize a transaction in `OrderService.create` and return the checkout link; `POST /webhook/paystack` verifies the signature, checks amount and reference, and sets `PAID` + `orderpaidat` (idempotent).
+2. Owner sign-in on `qg_admin`, then protect the owner routes and `GET order/{ref}`.
+3. Email through Brevo SMTP: order confirmation to the buyer and a new-order alert to the owner (Reply-To her Gmail; no domain yet, so Brevo sends from `@brevosend.com`).
+4. Product photo upload (Cloudinary or S3); `productimageurl` holds the URL.
+5. Dockerfile and compose for the VPS.
+
+## Code conventions
+
+- `controller` (thin: delegate) → `service` → `repository/database` (interface + `@Repository …Impl` using `jdbi.withHandle`; SQL constants in `repository/database/query/<Name>Query.kt`, one file per table).
+- Child rows (sizes, contents, order items, bands) are written through their parent's repository, in one transaction.
+- **Errors:** throw an exception from `exception/CustomException.kt`; `GlobalExceptionHandler` returns **HTTP 200** with `BaseResponse(responseCode, responseMessage)`. Success = `"00"`. Messages are shown to buyers and the owner, so write them plainly.
+
+  | Exception | Code |
+  | --- | --- |
+  | `BadRequestException`, failed `@Valid` | 106 |
+  | `UnauthorizedAccessException`, `AccessNotAllowedException` | 107 |
+  | `UnableToLocateRecordException` | 25 |
+  | `IncorrectPasswordException` | 86 |
+  | `ApiErrorException`, `SuspectedMalfunction`, unhandled | 22 |
+  | `RecordAlreadyExistException` | 117 |
+- **Logging:** `private val logger = KotlinLogging.logger {}`. No `println`. Never log passwords or tokens.
+- **API clients** go through `ApiUtil`, which logs bodies with `LogRedactor`.
+- Passwords are hashed with `bcryptHash()`.
+- Business time zone: Africa/Lagos (WAT).
+
+## Database
+
+Rules for any SQL you write:
+- Tables: `public.qg_<name>`.
+- Columns: lowercase, no underscores, prefixed with the singular table name (`orderref`, `productoptionprice`).
+- Constraints: `pk__<table>__<col>`, `uq__<table>__<col>`, `ck__<table>__<col>` (also `fk__`), where `<col>` is the column minus its table prefix: `pk__qg_order__id`, `uq__qg_order__ref`.
+- Text columns: `CITEXT`; phones `VARCHAR(20)`; money `NUMERIC(19,2)`; coordinates `NUMERIC(9,6)`.
+- Schema changes are additive and idempotent: `ALTER TABLE … ADD COLUMN IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, nullable or defaulted.
+- No apostrophes in `--` comments inside query constants (JDBI reads them as quotes). Bind dates as strings with `CAST(:x AS DATE)`.
+
+Tables: `qg_audit_log` (V1), `qg_admin` + `qg_admin_auth` (V2), `qg_product` (V3), `qg_product_option` (V4), `qg_product_content` (V5), `qg_setting` (V6, seeded), `qg_delivery_band` (V7, seeded), `qg_order` (V8), `qg_order_item` (V9). V10 loads the Christmas 2026 catalogue (data only).
+
+Adding a migration (Flyway is optional and off by default):
+1. Create `src/main/resources/db/migration/V<next>__<description>.sql` (latest: `V10__seed_christmas_catalogue.sql`).
+2. Update the entity (`model/entity`) and the column lists in the `*Query.kt` INSERT/UPDATE/SELECT constants.
+3. Apply it to the database **before** deploying the code, or set `spring.flyway.enabled=true`.
+
+## Known issues
+
+- `MailUtil` still sends through SendGrid's API (template code). It needs switching to Brevo SMTP before the owner's account can be bootstrapped.
+- `GET product` returns hidden products too; the shop filters on `visible` until auth separates shop and owner views.

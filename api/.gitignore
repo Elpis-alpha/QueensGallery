@@ -1,0 +1,45 @@
+### Build ###
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+out/
+bin/
+
+### IDE ###
+.idea/
+*.iml
+*.iws
+*.ipr
+*.iml~
+.vscode/
+.DS_Store
+Thumbs.db
+
+### Local configuration: never commit. application-example.properties is the committed template. ###
+src/main/resources/application-*.properties
+!src/main/resources/application-example.properties
+!src/main/resources/application-lambda.properties
+src/main/resources/application-*.yml
+.env
+.env.*
+
+### Secrets and key material ###
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.keystore.*
+*.asc
+*.gpg
+secrets*.json
+*firebase*.json
+*service-account*.json
+*credentials*.json
+
+### JVM crash dumps and logs ###
+hs_err_pid*.log
+replay_pid*.log
+*.log
+logs/
