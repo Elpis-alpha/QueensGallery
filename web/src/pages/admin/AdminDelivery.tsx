@@ -1,13 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { MapPicker } from "../../components/MapPicker";
 import type { DeliverySettings } from "../../data";
-import { longDate, naira } from "../../format";
+import { addDays, longDate, naira, todayLagos } from "../../format";
 import { useStore } from "../../store";
 
 export function AdminDelivery() {
   const { delivery, saveDelivery } = useStore();
   const [d, setD] = useState<DeliverySettings>(delivery);
-  const [newDate, setNewDate] = useState("");
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,9 +25,9 @@ export function AdminDelivery() {
     if (!d.bands.length) return setError("Add at least one distance band, or customers can only pick up.");
     if (d.bands.some((b) => !(b.upToKm > 0))) return setError("Every band needs a distance above 0 km.");
     if (new Set(d.bands.map((b) => b.upToKm)).size !== d.bands.length) return setError("Two bands have the same distance.");
-    if (!d.dates.length) return setError("Add at least one delivery date.");
+    if (!Number.isInteger(d.noticeDays) || d.noticeDays < 0 || d.noticeDays > 60) return setError("Notice needed must be a whole number of days, from 0 to 60.");
     setError("");
-    const clean = { ...d, bands: sortedBands, dates: [...d.dates].sort() };
+    const clean = { ...d, bands: sortedBands, deadline: d.deadline || undefined };
     saveDelivery(clean);
     setD(clean);
     setSaved(true);
@@ -81,30 +80,29 @@ export function AdminDelivery() {
 
           <section className="panel">
             <h2>Dates</h2>
+            <p className="muted small">Customers choose any day on a calendar, for delivery or pickup. You don't need to list dates.</p>
             <label className="field">
-              <span>Last day to order</span>
-              <input type="date" value={d.deadline} onChange={(e) => edit({ deadline: e.target.value })} />
+              <span>Notice needed</span>
+              <div className="unit unit--days">
+                <input type="number" min={0} max={60} step={1} value={d.noticeDays} onChange={(e) => edit({ noticeDays: Number(e.target.value) })} />
+                <span>{d.noticeDays === 1 ? "day" : "days"}</span>
+              </div>
+              <small className="muted">
+                {d.noticeDays === 0
+                  ? "Customers can choose today or any later day."
+                  : `Ordering today, the earliest a customer can choose is ${longDate(addDays(todayLagos(), d.noticeDays))}.`}
+              </small>
             </label>
-            <div className="field">
-              <span>Delivery and pickup dates customers can choose</span>
-              <div className="date-chips">
-                {[...d.dates].sort().map((x) => (
-                  <span key={x} className="chip chip--removable">
-                    {longDate(x)}
-                    <button type="button" aria-label={`Remove ${longDate(x)}`} onClick={() => edit({ dates: d.dates.filter((y) => y !== x) })}>&times;</button>
-                  </span>
-                ))}
-              </div>
+            <label className="field">
+              <span>Last day to order <em className="muted">(optional)</em></span>
               <div className="add-date">
-                <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} aria-label="New date" />
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--sm"
-                  disabled={!newDate || d.dates.includes(newDate)}
-                  onClick={() => { edit({ dates: [...d.dates, newDate] }); setNewDate(""); }}
-                >Add date</button>
+                <input type="date" value={d.deadline ?? ""} onChange={(e) => edit({ deadline: e.target.value || undefined })} />
+                {d.deadline && <button type="button" className="btn btn--ghost btn--sm" onClick={() => edit({ deadline: undefined })}>Clear</button>}
               </div>
-            </div>
+              <small className="muted">
+                {d.deadline ? `The shop stops taking orders after ${longDate(d.deadline)}.` : "No closing date: the shop keeps taking orders."}
+              </small>
+            </label>
           </section>
         </div>
       </div>

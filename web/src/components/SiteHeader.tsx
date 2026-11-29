@@ -64,6 +64,7 @@ export function CartFab() {
 
 export function AddedToast() {
   const { lastAdded, cartOpen, setCartOpen } = useStore();
+  const { pathname } = useLocation();
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export function AddedToast() {
     return () => clearTimeout(t);
   }, [lastAdded?.n]);
 
-  const visible = shown && !cartOpen;
+  const visible = shown && !cartOpen && pathname !== "/checkout";
   return (
     <div className={"toast" + (visible ? " is-shown" : "")} role="status" aria-live="polite">
       {lastAdded && (

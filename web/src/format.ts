@@ -13,3 +13,14 @@ export const dateTime = (iso: string) =>
 // Paystack local rate: 1.5% + ₦100 (₦100 waived under ₦2,500), capped at ₦2,000.
 export const paystackFee = (amount: number) =>
   Math.min(2000, Math.round(amount * 0.015 + (amount >= 2500 ? 100 : 0)));
+
+// Dates as YYYY-MM-DD in the shop's time zone (Lagos), so "today" is her today whatever the buyer's clock says.
+export const todayLagos = () => new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
+
+export const addDays = (iso: string, days: number) => {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+export const ordersClosed = (deadline?: string) => Boolean(deadline) && todayLagos() > deadline!;

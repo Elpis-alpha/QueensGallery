@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MAP_HAS_SEARCH, MapPicker } from "../components/MapPicker";
 import type { LatLng } from "../data";
-import { longDate, naira } from "../format";
+import { addDays, longDate, naira, ordersClosed, todayLagos } from "../format";
 import { distanceKm, feeFor } from "../geo";
 import { useCartDetails, useStore } from "../store";
 
@@ -17,7 +17,7 @@ export function Checkout() {
     name: "", phone: "", email: "",
     isGift: false, recipientName: "", recipientPhone: "", cardMessage: "",
     fulfilment: "delivery" as "delivery" | "pickup",
-    address: "", date: delivery.dates[0] ?? "", notes: "",
+    address: "", date: "", notes: "",
   });
   const [pin, setPin] = useState<LatLng>();
   const [locating, setLocating] = useState(false);
@@ -33,6 +33,8 @@ export function Checkout() {
   const isDelivery = f.fulfilment === "delivery";
   const deliveryFee = isDelivery ? fee ?? 0 : 0;
   const total = subtotal + deliveryFee;
+  const earliest = addDays(todayLagos(), delivery.noticeDays);
+  const closed = ordersClosed(delivery.deadline);
 
   if (lines.length === 0) {
     return (
@@ -63,9 +65,11 @@ export function Checkout() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (closed) return setError(`Sorry, we stopped taking orders on ${longDate(delivery.deadline!)}.`);
     if (isDelivery && !pin) return setError("Place the pin on the map where we should deliver.");
     if (isDelivery && outOfRange) return setError("That spot is outside our delivery area. Choose pickup, or call us to arrange it.");
     if (!f.date) return setError(`Choose a ${isDelivery ? "delivery" : "pickup"} date.`);
+    if (f.date < earliest) return setError(`The earliest ${isDelivery ? "delivery" : "pickup"} date is ${longDate(earliest)}.`);
     setError("");
     setPaying(true);
   };
@@ -170,14 +174,15 @@ export function Checkout() {
               </div>
             )}
 
-            <div className="field">
+            <label className="field date-field">
               <span>{isDelivery ? "Delivery date" : "Pickup date"}</span>
-              <div className="date-chips">
-                {delivery.dates.map((d) => (
-                  <button type="button" key={d} className={"chip" + (f.date === d ? " is-on" : "")} onClick={() => setF({ ...f, date: d })}>{longDate(d)}</button>
-                ))}
-              </div>
-            </div>
+              <input type="date" required min={earliest} value={f.date} onChange={set("date")} />
+              <small className="muted">
+                {f.date && f.date >= earliest
+                  ? longDate(f.date)
+                  : `Any day from ${longDate(earliest)}` + (delivery.noticeDays > 0 ? `. We need ${delivery.noticeDays === 1 ? "a day" : `${delivery.noticeDays} days`} to bake and pack your order.` : ".")}
+              </small>
+            </label>
             <label className="field"><span>Landmark or directions <em className="muted">(optional)</em></span><input value={f.notes} onChange={set("notes")} placeholder="Blue gate after the mosque, call on arrival…" /></label>
           </fieldset>
         </div>

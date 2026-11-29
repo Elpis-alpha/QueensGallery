@@ -2,7 +2,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { flyToCart } from "../components/cartFx";
 import { ProductArt } from "../components/Art";
 import type { Product } from "../data";
-import { longDate, naira } from "../format";
+import { longDate, naira, ordersClosed } from "../format";
 import { useStore } from "../store";
 
 function ProductCard({ product, wide }: { product: Product; wide?: boolean }) {
@@ -85,7 +85,13 @@ export function Shop() {
             <a className="btn btn--light" href="#Cakes" onClick={(e) => { e.preventDefault(); document.getElementById("Cakes")?.scrollIntoView({ behavior: "smooth" }); }}>Shop cakes</a>
             <a className="btn btn--outline-light" href="#Hampers" onClick={(e) => { e.preventDefault(); document.getElementById("Hampers")?.scrollIntoView({ behavior: "smooth" }); }}>Shop hampers</a>
           </div>
-          <p className="hero__note">Order by {longDate(delivery.deadline)} for Christmas delivery in Ife</p>
+          <p className="hero__note">
+            {!delivery.deadline
+              ? "Delivery anywhere in Ife, or pick up from our shop"
+              : ordersClosed(delivery.deadline)
+                ? `Orders closed on ${longDate(delivery.deadline)}`
+                : `Order by ${longDate(delivery.deadline)} for Christmas delivery in Ife`}
+          </p>
         </div>
       </section>
 

@@ -101,8 +101,8 @@ export interface DeliverySettings {
   shop: LatLng;
   pickupAddress: string;
   bands: DeliveryBand[]; // sorted by upToKm; beyond the last band = we don't deliver there
-  dates: string[];
-  deadline: string;
+  noticeDays: number; // customers pick any delivery or pickup date at least this many days ahead (0 = today)
+  deadline?: string; // last day to order; unset = always taking orders
 }
 
 export const DEFAULT_DELIVERY: DeliverySettings = {
@@ -116,7 +116,7 @@ export const DEFAULT_DELIVERY: DeliverySettings = {
     { upToKm: 10, fee: 2500 },
     { upToKm: 15, fee: 3500 },
   ],
-  dates: ["2026-12-15", "2026-12-17", "2026-12-19", "2026-12-21", "2026-12-23", "2026-12-24"],
+  noticeDays: 1,
   deadline: "2026-12-20",
 };
 
