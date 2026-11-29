@@ -18,9 +18,11 @@ Keys are Spring property names.
   "datasource.url": "jdbc:postgresql://<host>:5432/<db>",
   "datasource.username": "",
   "datasource.password": "",
-  "smtp.apikey": "",
-  "smtp.fromEmail": "",
-  "smtp.fromName": "",
+  "smtp.username": "<Brevo SMTP login>",
+  "smtp.password": "<Brevo SMTP key>",
+  "smtp.fromEmail": "<sender verified in Brevo>",
+  "smtp.replyTo": "<her Gmail>",
+  "smtp.ownerEmail": "<where new-order alerts go, if not replyTo>",
   "scheduler.key": "<long random string>",
   "admin.bootstrap.email": "",
   "admin.bootstrap.firstName": "",
@@ -32,7 +34,7 @@ Keys are Spring property names.
 
 **Paystack:** add `paystack.secretKey` (the test key until launch, then the live one) and `paystack.callbackUrl` (the confirmation page, with `{ref}` where the order ref goes, e.g. `https://<site>/#/order/{ref}`). In the Paystack dashboard (Settings, API Keys & Webhooks), set the webhook URL to `https://<api host>/webhook/paystack`. The same secret key verifies webhook signatures.
 
-Brevo keys get added here when email is built.
+**Brevo:** in Brevo, add her Gmail as a sender (Senders & IP) and confirm it, then copy the SMTP login and create an SMTP key (Settings, SMTP & API). Host `smtp-relay.brevo.com` and port 587 are the defaults. Without her own domain, Brevo sends from an `@brevosend.com` address with her name, and replies go to `smtp.replyTo`. Before launch, place a test order and check the emails land in Gmail, Yahoo and Outlook inboxes, not spam.
 
 ## Routes
 

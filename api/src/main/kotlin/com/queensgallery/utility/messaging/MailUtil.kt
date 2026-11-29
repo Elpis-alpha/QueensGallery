@@ -1,48 +1,45 @@
 package com.queensgallery.utility.messaging
 
 import com.queensgallery.config.SmtpProps
-import com.queensgallery.utility.constant.GSON
 import io.github.oshai.kotlinlogging.KotlinLogging
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
+import org.springframework.mail.javamail.JavaMailSender
+import org.springframework.mail.javamail.MimeMessageHelper
 import org.springframework.stereotype.Component
 
 private val logger = KotlinLogging.logger {}
 
 /**
- * Sends email through SendGrid and swallows errors, so a mail problem never fails a request.
- * Not through ApiUtil, because ApiUtil logs request bodies and emails carry temporary passwords.
+ * Sends email through the SMTP relay (Brevo) and swallows errors, so a mail problem never fails a request.
+ * Never logs bodies: they can carry temporary passwords and customer details.
  */
 @Component
 class MailUtil(
     private val smtpProps: SmtpProps,
-    private val okHttpClient: OkHttpClient,
+    private val javaMailSender: JavaMailSender,
 ) {
-    fun sendEmail(email: String?, body: String?, subject: String?) {
-        try {
-            val payload = mapOf(
-                "personalizations" to listOf(mapOf("to" to listOf(mapOf("email" to email)))),
-                "from" to mapOf("email" to smtpProps.fromEmail, "name" to smtpProps.fromName),
-                "subject" to subject,
-                "content" to listOf(mapOf("type" to "text/html", "value" to body)),
-            )
-            val request = Request.Builder()
-                .url(SENDGRID_URL)
-                .header("Authorization", "Bearer ${smtpProps.apikey}")
-                .post(GSON.toJson(payload).toRequestBody("application/json".toMediaType()))
-                .build()
-            okHttpClient.newCall(request).execute().use { response ->
-                if (response.isSuccessful) logger.info { "Email sent to $email, for $subject" }
-                else logger.error { "Email to $email failed: status ${response.code}" }
-            }
-        } catch (error: Exception) {
-            logger.error { "Email to $email failed: ${error.message}" }
-        }
-    }
+    /** False when SMTP isn't set up, so callers can skip work they'd only do for an email. */
+    val configured: Boolean
+        get() = !smtpProps.username.isNullOrBlank() && !smtpProps.fromEmail.isNullOrBlank()
 
-    private companion object {
-        const val SENDGRID_URL = "https://api.sendgrid.com/v3/mail/send"
+    fun sendEmail(email: String?, body: String?, subject: String?) {
+        if (email.isNullOrBlank()) return
+        if (!configured) {
+            logger.warn { "Email not sent (SMTP isn't configured): $subject" }
+            return
+        }
+        try {
+            val message = javaMailSender.createMimeMessage()
+            MimeMessageHelper(message, false, "UTF-8").apply {
+                setFrom(smtpProps.fromEmail!!, smtpProps.fromName)
+                smtpProps.replyTo?.takeIf { it.isNotBlank() }?.let { setReplyTo(it) }
+                setTo(email)
+                setSubject(subject.orEmpty())
+                setText(body.orEmpty(), true)
+            }
+            javaMailSender.send(message)
+            logger.info { "Email sent to $email, for $subject" }
+        } catch (error: Exception) {
+            logger.error { "Email to $email failed: ${error.javaClass.simpleName}: ${error.message}" }
+        }
     }
 }

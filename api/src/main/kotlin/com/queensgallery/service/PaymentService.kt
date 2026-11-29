@@ -21,6 +21,7 @@ class PaymentService(
     private val orderRepository: OrderRepository,
     private val paystackApi: PaystackApi,
     private val paystackProps: PaystackProps,
+    private val orderNotificationService: OrderNotificationService,
 ) {
     private val logger = KotlinLogging.logger {}
 
@@ -57,7 +58,9 @@ class PaymentService(
             return order
         }
         return when (order.orderStatus) {
-            OrderStatus.AWAITING_PAYMENT -> orderRepository.markPaid(order.orderId!!, reference) ?: orderRepository.readById(order.orderId!!)
+            OrderStatus.AWAITING_PAYMENT -> orderRepository.markPaid(order.orderId!!, reference)
+                ?.also { orderNotificationService.paid(it) } // only the call that actually marked it paid emails
+                ?: orderRepository.readById(order.orderId!!)
             OrderStatus.CANCELLED -> {
                 logger.warn { "Order ${order.orderRef} was paid after it was cancelled ($reference). Refund it from Paystack." }
                 order

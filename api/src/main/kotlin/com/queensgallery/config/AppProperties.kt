@@ -37,11 +37,23 @@ data class PaystackProps(
     val callbackUrl: String? = null,
 )
 
+/**
+ * Outgoing email through an SMTP relay (Brevo: smtp-relay.brevo.com, port 587, login and SMTP key from
+ * Brevo, Settings, SMTP & API). Any SMTP provider works by changing these. Unset username = mail is skipped.
+ */
 @ConfigurationProperties(prefix = "smtp")
 data class SmtpProps(
-    val apikey: String? = null,
+    val host: String = "smtp-relay.brevo.com",
+    val port: Int = 587,
+    val username: String? = null,
+    val password: String? = null,
+    /** A sender verified in Brevo. Without her own domain, Brevo sends it as …@brevosend.com. */
     val fromEmail: String? = null,
-    val fromName: String? = null,
+    val fromName: String = "Queensgallery",
+    /** Where customer replies go (her Gmail). */
+    val replyTo: String? = null,
+    /** Who gets the new-order alert. Defaults to [replyTo]. */
+    val ownerEmail: String? = null,
 )
 
 @ConfigurationProperties(prefix = "scheduler")

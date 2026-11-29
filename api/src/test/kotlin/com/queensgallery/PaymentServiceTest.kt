@@ -7,6 +7,7 @@ import com.queensgallery.model.response.paystack.PaystackCheckout
 import com.queensgallery.model.response.paystack.PaystackVerification
 import com.queensgallery.repository.api.PaystackApi
 import com.queensgallery.repository.database.OrderRepository
+import com.queensgallery.service.OrderNotificationService
 import com.queensgallery.service.PaymentService
 import com.queensgallery.support.Fixture
 import com.queensgallery.utility.constant.OrderStatus
@@ -72,6 +73,12 @@ class PaymentServiceTest {
         `when`(orders.markPaid(1, "QG-12345-ABC")).thenReturn(awaiting.copy(orderStatus = OrderStatus.PAID))
 
         assertEquals(OrderStatus.PAID, f.service.confirm("QG-12345-ABC")!!.orderStatus)
+        verify(f.dependency(OrderNotificationService::class.java)).paid(any() ?: Order())
+
+        // A repeat (the webhook after the buyer came back) finds it already paid: no second email.
+        `when`(orders.readByPaystackReference("QG-12345-ABC")).thenReturn(awaiting.copy(orderStatus = OrderStatus.PAID))
+        f.service.confirm("QG-12345-ABC")
+        verify(f.dependency(OrderNotificationService::class.java)).paid(any() ?: Order())
     }
 
     @Test
