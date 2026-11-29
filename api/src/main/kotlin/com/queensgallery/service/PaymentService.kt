@@ -10,7 +10,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.json.JSONObject
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
-import java.time.Clock
+import java.security.SecureRandom
 
 /**
  * Paystack payments for orders. An order turns PAID only after Paystack's own verify endpoint says the payment
@@ -21,15 +21,15 @@ class PaymentService(
     private val orderRepository: OrderRepository,
     private val paystackApi: PaystackApi,
     private val paystackProps: PaystackProps,
-    private val clock: Clock,
 ) {
     private val logger = KotlinLogging.logger {}
 
     /** Starts a payment for an order awaiting payment and returns the page the buyer pays on. */
     fun start(order: Order): String {
         val orderRef = order.orderRef!!
-        // A new reference per attempt: Paystack refuses a reference it has seen before.
-        val reference = "$orderRef-${clock.millis().toString(36).uppercase()}"
+        // A new reference per attempt (Paystack refuses one it has seen), random so it can't be guessed:
+        // the confirmation page looks the order up by it.
+        val reference = "$orderRef-${randomSuffix()}"
         if (!orderRepository.setPaystackReference(order.orderId!!, reference)) {
             throw BadRequestException("This order is no longer awaiting payment.")
         }
@@ -84,6 +84,12 @@ class PaymentService(
     }
 
     companion object {
+        private val random = SecureRandom()
+        private const val ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+        /** 10 characters from a 32-letter alphabet: about 50 bits, no 0/O or 1/I to misread. */
+        private fun randomSuffix(): String = (1..10).map { ALPHABET[random.nextInt(ALPHABET.length)] }.joinToString("")
+
         /** Naira to kobo, the unit Paystack counts in. */
         fun kobo(naira: BigDecimal): Long = naira.movePointRight(2).setScale(0).longValueExact()
     }

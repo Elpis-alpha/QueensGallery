@@ -35,15 +35,15 @@ class ProductService(
         return BaseDataResponse("00", "Product created.", assemble(listOf(created)).single())
     }
 
-    fun read(productId: Int): BaseDataResponse {
-        val product = productRepository.readById(productId)
+    fun read(productId: Int, includeHidden: Boolean = false): BaseDataResponse {
+        val product = productRepository.readById(productId)?.takeIf { includeHidden || it.productVisible == true }
             ?: throw UnableToLocateRecordException("Product not found.")
         return BaseDataResponse("00", "Success", assemble(listOf(product)).single())
     }
 
-    // TODO: the shop should only see visible products; the admin sees all. Split once auth tells them apart.
-    fun list(): BaseDataResponse {
-        return BaseDataResponse("00", "Success", assemble(productRepository.readAll()))
+    fun list(includeHidden: Boolean = false): BaseDataResponse {
+        val products = productRepository.readAll().filter { includeHidden || it.productVisible == true }
+        return BaseDataResponse("00", "Success", assemble(products))
     }
 
     fun update(request: ProductUpdateRequest): BaseDataResponse {

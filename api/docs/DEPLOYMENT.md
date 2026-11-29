@@ -28,7 +28,7 @@ Keys are Spring property names.
 }
 ```
 
-`admin.bootstrap.*` creates the owner account on the first start against an empty database and emails her a temporary password, so mail must work by then. Later starts ignore these keys.
+`admin.bootstrap.*` creates the owner account on the first start against an empty database. With `admin.bootstrap.password` set, that is her starting password (give it to her directly); otherwise a random one is emailed, so mail must work by then. Either way she must change it at first sign-in. Later starts ignore these keys.
 
 **Paystack:** add `paystack.secretKey` (the test key until launch, then the live one) and `paystack.callbackUrl` (the confirmation page, with `{ref}` where the order ref goes, e.g. `https://<site>/#/order/{ref}`). In the Paystack dashboard (Settings, API Keys & Webhooks), set the webhook URL to `https://<api host>/webhook/paystack`. The same secret key verifies webhook signatures.
 
@@ -44,6 +44,6 @@ None yet. `SchedulerKeyGuard` and `scheduler.key` are kept for the first one: it
 
 ## Migrations
 
-SQL lives in `src/main/resources/db/migration/V<n>__<name>.sql`, applied in version order. The latest is `V10__seed_christmas_catalogue.sql`, which is data only. Run each new file against the database **before** deploying the code that needs it, or set `spring.flyway.enabled=true` to have the app migrate on startup.
+SQL lives in `src/main/resources/db/migration/V<n>__<name>.sql`, applied in version order. The latest is `V11__admin_session.sql`; V10 is data only (the catalogue). Run each new file against the database **before** deploying the code that needs it, or set `spring.flyway.enabled=true` to have the app migrate on startup.
 
 The database is Prisma Postgres, whose free plan has no backups, so add a nightly `pg_dump` on the VPS.

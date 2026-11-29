@@ -58,5 +58,7 @@ data class AdminProps(
         val email: String? = null,
         val firstName: String? = null,
         val lastName: String? = null,
+        /** Optional starting password (she must change it at first sign-in). Unset = a random one, emailed. */
+        val password: String? = null,
     )
 }

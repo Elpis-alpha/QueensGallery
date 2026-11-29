@@ -2,6 +2,7 @@ package com.queensgallery.controller
 
 import com.queensgallery.model.request.SettingUpdateRequest
 import com.queensgallery.model.response.BaseDataResponse
+import com.queensgallery.security.OwnerOnly
 import com.queensgallery.service.SettingService
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
@@ -24,7 +25,7 @@ class SettingController(private val settingService: SettingService) {
         return settingService.read()
     }
 
-    // TODO: owner only. This project has no auth yet, so this route is public. Protect it before it ships.
+    @OwnerOnly
     @PostMapping("/update")
     fun update(@Valid @RequestBody request: SettingUpdateRequest, @PathVariable stage: String): BaseDataResponse {
         return settingService.update(request)

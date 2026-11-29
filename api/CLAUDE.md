@@ -41,7 +41,7 @@ This started from the Qucoon base template, which is a guide to how our code loo
 | `DatasourceProperties` (`datasource`) | `url`, `username`, `password`, `hikari.*` |
 | `SmtpProps` (`smtp`) | `apikey`, `fromEmail`, `fromName` |
 | `SchedulerProps` (`scheduler`) | `key`: shared secret for cron-called routes, sent as `X-Dispatch-Key` (`SchedulerKeyGuard`); unset = those routes refuse everything. No jobs yet |
-| `AdminProps` (`admin`) | `bootstrap.email`, `bootstrap.firstName`, `bootstrap.lastName` (the owner's account) |
+| `AdminProps` (`admin`) | `bootstrap.email`, `bootstrap.firstName`, `bootstrap.lastName`, optional `bootstrap.password` (a starting password given to her directly, not emailed; she must change it) |
 | `PaystackProps` (`paystack`) | `secretKey` (also verifies webhook signatures), `baseUrl` (default `https://api.paystack.co`), `callbackUrl` (`{ref}` becomes the order ref) |
 
 `AppBeansConfig` also provides the business `Clock` (Africa/Lagos). Use it for "today", never `LocalDate.now()`.
@@ -51,7 +51,7 @@ This started from the Qucoon base template, which is a guide to how our code loo
 1. `StageEnforcementFilter`: routes are `/{stage}/…`; a wrong stage gets a 404. Unstaged routes (e.g. `/webhook/…` for Paystack) must be in `EXCLUDED_PATHS`.
 2. `RequestResponseLoggingFilter`: logs + `qg_audit_log`, redacted via `LogRedactor`. Add any new secret field names to `SensitiveDetails.SENSITIVE_PARAMETERS`.
 
-**No auth yet: every route is public.** The owner-only routes (product create/update, order list/update, setting update) carry `TODO` comments. The plan is one owner login built on `qg_admin` / `qg_admin_auth` (no roles, no approval steps).
+**Owner sign-in** (`AdminAuthService`, `/{stage}/admin/login|logout|me|password`): email + password → a random 32-byte session token, sent as `Authorization: Bearer <token>`. Only its SHA-256 is stored, in `qg_admin_session` (one row per device, 30 days). 5 wrong passwords lock the account for 15 minutes (`qg_admin_auth.adminauthlockeduntil`); unknown email and wrong password get the same message. `security/OwnerAuthInterceptor` reads the token on every route and puts `CurrentAdmin` on the request; routes marked `@OwnerOnly` refuse without it (107), and while the temporary password is unchanged only `@OwnerOnly(allowTemporaryPassword = true)` routes work. Changing the password ends her other sessions. Owner-only: product create/update, order list/update, setting update. Public routes use `CurrentAdmin` too: the product list hides hidden products from the public, and `GET order/{ref}` needs `?contact=` (the order's email or phone) unless the owner asks.
 
 ## The shop
 
@@ -68,15 +68,14 @@ Rules that matter:
 - **Order refs** are `QG-` + 5 digits, retried on a clash. Short enough to read on the phone, and so guessable: `GET order/{ref}` must be protected before launch (TODO in `OrderService.read`).
 - **Statuses** (`utility/constant/OrderStatus`): delivery `PAID → OUT_FOR_DELIVERY → DELIVERED`, pickup `PAID → READY_FOR_PICKUP → COLLECTED`, `CANCELLED` from `AWAITING_PAYMENT` or `PAID`. `PAID` is set only by the payment. Updates are conditional on the status the owner saw.
 - **Sizes keep their ids:** product update matches sizes by `code`, updating in place, adding new ones and soft-deleting missing ones, so carts and `qg_order_item` foreign keys stay valid. Contents and delivery bands are replaced (old rows soft-deleted).
-- **Payments** (`PaymentService`): checkout calls `start`, which saves a fresh reference per attempt (`QG-12345-<base36 time>`, since Paystack refuses a reused one) and returns Paystack's page. `confirm(reference)` always asks Paystack's verify endpoint, finds the order by reference or by the `orderRef` Paystack echoes in the metadata (a late payment on an earlier attempt still counts), and marks it `PAID` only for status `success`, currency NGN and the exact total in kobo. It's called by the confirmation page (`POST order/verify`) and by the webhook (`charge.success`, HMAC-SHA512 signature checked), and is safe to repeat. A payment on a cancelled order is logged for a refund, not reopened. Webhook bodies carry card `authorization` data: those keys are masked in the logs (`SensitiveDetails`).
+- **Payments** (`PaymentService`): checkout calls `start`, which saves a fresh reference per attempt (`QG-12345-<10 random characters>`: Paystack refuses a reused one, and the confirmation page looks orders up by it, so it must not be guessable) and returns Paystack's page. `confirm(reference)` always asks Paystack's verify endpoint, finds the order by reference or by the `orderRef` Paystack echoes in the metadata (a late payment on an earlier attempt still counts), and marks it `PAID` only for status `success`, currency NGN and the exact total in kobo. It's called by the confirmation page (`POST order/verify`) and by the webhook (`charge.success`, HMAC-SHA512 signature checked), and is safe to repeat. A payment on a cancelled order is logged for a refund, not reopened. Webhook bodies carry card `authorization` data: those keys are masked in the logs (`SensitiveDetails`).
 - **First admin** (`AdminBootstrapService`): the owner's account, created on startup only while `qg_admin` has no rows, from `admin.bootstrap.*`, with an emailed temporary password.
 
 ## Still to build
 
-1. Owner sign-in on `qg_admin`, then protect the owner routes and `GET order/{ref}`.
-2. Email through Brevo SMTP: order confirmation to the buyer and a new-order alert to the owner (Reply-To her Gmail; no domain yet, so Brevo sends from `@brevosend.com`).
-3. Product photo upload (Cloudinary or S3); `productimageurl` holds the URL.
-4. Dockerfile and compose for the VPS.
+1. Email through Brevo SMTP: order confirmation to the buyer and a new-order alert to the owner (Reply-To her Gmail; no domain yet, so Brevo sends from `@brevosend.com`).
+2. Product photo upload (Cloudinary or S3); `productimageurl` holds the URL.
+3. Dockerfile and compose for the VPS.
 
 ## Code conventions
 
@@ -107,14 +106,13 @@ Rules for any SQL you write:
 - Schema changes are additive and idempotent: `ALTER TABLE … ADD COLUMN IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, nullable or defaulted.
 - No apostrophes in `--` comments inside query constants (JDBI reads them as quotes). Bind dates as strings with `CAST(:x AS DATE)`.
 
-Tables: `qg_audit_log` (V1), `qg_admin` + `qg_admin_auth` (V2), `qg_product` (V3), `qg_product_option` (V4), `qg_product_content` (V5), `qg_setting` (V6, seeded), `qg_delivery_band` (V7, seeded), `qg_order` (V8), `qg_order_item` (V9). V10 loads the Christmas 2026 catalogue (data only).
+Tables: `qg_audit_log` (V1), `qg_admin` + `qg_admin_auth` (V2; lockout columns in V11), `qg_admin_session` (V11), `qg_product` (V3), `qg_product_option` (V4), `qg_product_content` (V5), `qg_setting` (V6, seeded), `qg_delivery_band` (V7, seeded), `qg_order` (V8), `qg_order_item` (V9). V10 loads the Christmas 2026 catalogue (data only).
 
 Adding a migration (Flyway is optional and off by default):
-1. Create `src/main/resources/db/migration/V<next>__<description>.sql` (latest: `V10__seed_christmas_catalogue.sql`).
+1. Create `src/main/resources/db/migration/V<next>__<description>.sql` (latest: `V11__admin_session.sql`).
 2. Update the entity (`model/entity`) and the column lists in the `*Query.kt` INSERT/UPDATE/SELECT constants.
 3. Apply it to the database **before** deploying the code, or set `spring.flyway.enabled=true`.
 
 ## Known issues
 
 - `MailUtil` still sends through SendGrid's API (template code). It needs switching to Brevo SMTP before the owner's account can be bootstrapped.
-- `GET product` returns hidden products too; the shop filters on `visible` until auth separates shop and owner views.

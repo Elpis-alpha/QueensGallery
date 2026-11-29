@@ -39,6 +39,19 @@ class AdminBootstrapServiceTest {
     }
 
     @Test
+    fun `a configured starting password is used and not emailed`() {
+        val f = Fixture(
+            AdminBootstrapService::class.java,
+            real = listOf(AdminProps(AdminProps.BootstrapSection(email = "owner@example.com", password = "start-here-2026"))),
+        )
+        assertTrue(f.service.bootstrap())
+        val hash = ArgumentCaptor.forClass(String::class.java)
+        verify(f.dependency(AdminRepository::class.java)).create(anyString(), anyString(), anyString(), hash.capture() ?: "")
+        assertTrue("start-here-2026" bcryptValidate hash.value)
+        verify(f.dependency(MailUtil::class.java), never()).sendEmail(anyString(), anyString(), anyString())
+    }
+
+    @Test
     fun `does nothing once an admin exists, or with no email configured`() {
         val existing = fixture()
         `when`(existing.dependency(AdminRepository::class.java).countAll()).thenReturn(1)

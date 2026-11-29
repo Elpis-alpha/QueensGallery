@@ -49,7 +49,8 @@ class AdminBootstrapService(
         val email = config.email.trim().lowercase()
         val firstName = config.firstName?.trim()?.takeIf { it.isNotEmpty() } ?: "Super"
         val lastName = config.lastName?.trim()?.takeIf { it.isNotEmpty() } ?: "Admin"
-        val tempPassword = UUID.randomUUID().toString()
+        val configured = config.password?.takeIf { it.isNotBlank() }
+        val tempPassword = configured ?: UUID.randomUUID().toString()
 
         val adminId = try {
             adminRepository.create(email, firstName, lastName, tempPassword.bcryptHash())
@@ -58,11 +59,14 @@ class AdminBootstrapService(
             if (adminRepository.countAll() > 0) return false
             throw ex
         }
-        mailUtil.sendEmail(
-            email,
-            "<p>Hello $firstName,</p><p>An admin account has been created for you. Your temporary password is:</p><p><b>$tempPassword</b></p>",
-            "Your admin account",
-        )
+        // A configured password was given to her directly; only a generated one needs emailing.
+        if (configured == null) {
+            mailUtil.sendEmail(
+                email,
+                "<p>Hello $firstName,</p><p>An admin account has been created for you. Your temporary password is:</p><p><b>$tempPassword</b></p>",
+                "Your admin account",
+            )
+        }
         logger.info { "First admin created: adminId=$adminId" }
         return true
     }

@@ -24,7 +24,6 @@ class SettingService(
         return BaseDataResponse("00", "Success", toResponse(setting, settingRepository.readBands()))
     }
 
-    // TODO: owner only, once auth exists.
     fun update(request: SettingUpdateRequest): BaseDataResponse {
         val current = settingRepository.read() ?: throw SuspectedMalfunction("Shop settings are missing.")
 

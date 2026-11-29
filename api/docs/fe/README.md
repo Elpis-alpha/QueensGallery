@@ -9,7 +9,20 @@ For the website in `../web`. Each feature has a section.
 - **Responses:** `{ "responseCode": "00", "responseMessage": "...", "data": {...} }`.
 - **Codes:** `106` a field failed its rule or a business check (the message says which), `25` not found, `117` already exists, `22` something went wrong.
 - **Money** is in naira as a number (`10000.00`). **Dates** are `yyyy-MM-dd`. **Phones** come back as `+234…`.
-- **No auth yet.** Every route is public until owner sign-in is added. Routes marked *owner* must be protected before launch.
+- **Owner routes** (marked *owner*) need `Authorization: Bearer <token>` from `admin/login`. Without it they answer `107`; while her password is still the temporary one they answer `107` "Change your temporary password first." Send the token on public routes too when signed in: the product list then includes hidden products.
+
+## Owner sign-in
+
+**`POST admin/login`**: `{ "email": "owner@example.com", "password": "..." }` → `data`: `{ token, expiresAt, mustChangePassword, admin: { adminId, email, firstName, lastName } }`.
+- Keep `token` (e.g. in `localStorage`) and send it as `Authorization: Bearer <token>`. Sessions last 30 days; one per device.
+- If `mustChangePassword` is true, show the change-password screen first.
+- `86`: wrong email or password (same message for both). `107`: locked for 15 minutes after 5 wrong passwords, or the account is off.
+
+**`POST admin/password`** *(owner, works with the temporary password)*: `{ "currentPassword": "...", "newPassword": "..." }` (8 to 64 characters). Signs out her other devices. `86`: current password wrong. `106`: new one too short or the same.
+
+**`GET admin/me`** *(owner)* → `{ adminId, email, firstName, lastName }`. Use it to check a saved token on load: `107` means sign in again.
+
+**`POST admin/logout`** *(owner)*: ends this device's session.
 
 ## Products
 
@@ -20,9 +33,9 @@ For the website in `../web`. Each feature has a section.
   "options": [{ "productOptionId": 100, "code": "loaf", "label": "Loaf", "price": 10000.00 }],
   "contents": ["..."] }
 ```
-It lists hidden products too. The shop should filter on `visible` until auth separates the shop and owner views.
+The public sees visible products only; with the owner's token it includes hidden ones.
 
-**`GET product/{productId}`** → one product. `25`: not found.
+**`GET product/{productId}`** → one product. `25`: not found (or hidden, for the public).
 
 **`POST product/create`** *(owner)*
 ```json
@@ -81,14 +94,14 @@ Rules:
   - a gift without a recipient, or without a Nigerian recipient number.
 - After paying, Paystack sends the buyer to the confirmation page with `?trxref=…&reference=…` added. Call `order/verify` with that `reference`.
 
-**`POST order/verify`** (confirmation page, public): `{ "reference": "QG-12345-MJ4K2" }` → the order as it now stands.
+**`POST order/verify`** (confirmation page, public): `{ "reference": "QG-12345-K7PQ2MX9RD" }` → the order as it now stands.
 - The server asks Paystack directly and marks the order `PAID` only if the payment succeeded for the exact total in naira.
 - If it's still `AWAITING_PAYMENT`, the message says the payment hasn't arrived. Offer "Try paying again" (`order/pay`), or poll a few times: Paystack's webhook may confirm it a moment later.
 - `25`: unknown reference.
 
 **`POST order/pay`** (public): `{ "orderRef": "QG-12345" }` → the order with a fresh `paymentUrl`, for a buyer who closed Paystack's page. `106`: the order is already paid or cancelled.
 
-**`GET order/{ref}`** (confirmation page) → the order. `25`: not found. *Before launch, this will need the buyer's email or phone as well.*
+**`GET order/{ref}?contact=kemi@example.com`** → the order. The public must give the email or phone it was placed with (`0803…` or `+234…` both work); the owner's token needs none. `25`: not found, or the contact doesn't match (same message, so refs can't be probed).
 
 **`GET order`** *(owner)* → `data[]` of orders, newest first, with their items.
 

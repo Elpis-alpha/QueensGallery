@@ -121,10 +121,14 @@ class OrderService(
         throw SuspectedMalfunction("We couldn't place your order. Please try again.")
     }
 
-    // TODO: this is public so the confirmation page can show the order, and refs are short enough to guess.
-    // Before launch, ask for the buyer's email or phone with the ref, or return less here.
-    fun read(orderRef: String): BaseDataResponse {
-        val order = orderRepository.readByRef(orderRef.trim()) ?: throw UnableToLocateRecordException("Order not found.")
+    /**
+     * Refs are short enough to guess, so anyone but the owner must also give the email or phone the order was
+     * placed with. A wrong one looks exactly like an unknown ref.
+     */
+    fun read(orderRef: String, contact: String?, isOwner: Boolean): BaseDataResponse {
+        val order = orderRepository.readByRef(orderRef.trim())
+            ?.takeIf { isOwner || placedWith(it, contact) }
+            ?: throw UnableToLocateRecordException("Order not found. Check the order number and the email or phone you used.")
         return BaseDataResponse("00", "Success", toResponse(order, orderRepository.readItems(listOf(order.orderId!!))))
     }
 
@@ -143,15 +147,16 @@ class OrderService(
         return BaseDataResponse("00", message, toResponse(order, orderRepository.readItems(listOf(order.orderId!!))))
     }
 
-    // TODO: owner only, once auth exists.
     fun list(): BaseDataResponse {
         val orders = orderRepository.readAll()
         val items = orderRepository.readItems(orders.mapNotNull { it.orderId }).groupBy { it.orderItemOrderId }
         return BaseDataResponse("00", "Success", orders.map { toResponse(it, items[it.orderId].orEmpty()) })
     }
 
-    /** The owner moving an order on. Delivery: PAID, OUT_FOR_DELIVERY, DELIVERED. Pickup: PAID, READY_FOR_PICKUP, COLLECTED. */
-    // TODO: owner only, once auth exists. Cancelling a PAID order doesn't refund it: she refunds from the Paystack dashboard.
+    /**
+     * The owner moving an order on. Delivery: PAID, OUT_FOR_DELIVERY, DELIVERED. Pickup: PAID, READY_FOR_PICKUP, COLLECTED.
+     * Cancelling a PAID order doesn't refund it: she refunds from the Paystack dashboard.
+     */
     fun update(request: OrderUpdateRequest): BaseDataResponse {
         val order = orderRepository.readById(request.orderId!!) ?: throw UnableToLocateRecordException("Order not found.")
         val to = request.status.trim().uppercase()
@@ -221,6 +226,13 @@ class OrderService(
             )
         },
     )
+
+    private fun placedWith(order: Order, contact: String?): Boolean {
+        val given = contact?.trim()?.ifEmpty { null } ?: return false
+        if (given.equals(order.orderCustomerEmail, ignoreCase = true)) return true
+        val phone = PhoneUtil.any(given) ?: return false
+        return phone == order.orderCustomerPhone
+    }
 
     private fun pretty(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.UK))
 

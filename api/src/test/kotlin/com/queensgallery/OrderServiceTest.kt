@@ -108,6 +108,20 @@ class OrderServiceTest {
     }
 
     @Test
+    fun `an order is read by its ref only with the email or phone it was placed with, unless by the owner`() {
+        val f = Fixture(OrderService::class.java, real = listOf(clock))
+        val orders = f.dependency(OrderRepository::class.java)
+        `when`(orders.readByRef("QG-12345")).thenReturn(Order(orderId = 1, orderRef = "QG-12345", orderCustomerEmail = "kemi@example.com", orderCustomerPhone = "+2348031234567"))
+        `when`(orders.readItems(anyList())).thenReturn(emptyList<OrderItem>())
+
+        f.service.read("QG-12345", "KEMI@example.com", isOwner = false)
+        f.service.read("QG-12345", "0803 123 4567", isOwner = false)
+        f.service.read("QG-12345", null, isOwner = true)
+        assertThrows(com.queensgallery.exception.UnableToLocateRecordException::class.java) { f.service.read("QG-12345", "other@example.com", isOwner = false) }
+        assertThrows(com.queensgallery.exception.UnableToLocateRecordException::class.java) { f.service.read("QG-12345", null, isOwner = false) }
+    }
+
+    @Test
     fun `pickup orders go ready then collected, and steps can't be skipped`() {
         val f = Fixture(OrderService::class.java, real = listOf(clock))
         val orders = f.dependency(OrderRepository::class.java)
