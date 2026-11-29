@@ -41,6 +41,16 @@ data class PaystackProps(
  * Outgoing email through an SMTP relay (Brevo: smtp-relay.brevo.com, port 587, login and SMTP key from
  * Brevo, Settings, SMTP & API). Any SMTP provider works by changing these. Unset username = mail is skipped.
  */
+/** Product photos (Cloudinary: Settings, API Keys). Unset = uploads are refused with a plain message. */
+@ConfigurationProperties(prefix = "cloudinary")
+data class CloudinaryProps(
+    val cloudName: String? = null,
+    val apiKey: String? = null,
+    /** Signs uploads. Never sent to the browser or logged. */
+    val apiSecret: String? = null,
+    val folder: String = "queensgallery/products",
+)
+
 @ConfigurationProperties(prefix = "smtp")
 data class SmtpProps(
     val host: String = "smtp-relay.brevo.com",

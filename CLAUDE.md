@@ -7,7 +7,7 @@ Online shop for **Queensgallery**, a friend's home bakery and cooking business. 
 | Folder | What |
 | --- | --- |
 | `web/` | Frontend: Vite + React 18 + TypeScript, `react-router-dom` with `HashRouter` (GitHub Pages has no SPA rewrites). Today it is a **UI-only demo**: no backend, state in `localStorage` (`src/store.tsx`), data in `src/data.ts`. It is meant to grow into the real frontend: replace the store's functions with API calls, keep the screens. |
-| `api/` | Kotlin / Spring Boot API from the Qucoon backend template (JDBI + raw SQL, Postgres, tables `qg_*`). Products, settings with delivery bands, guest checkout and orders, with server-side pricing. Paystack payments, owner sign-in and Brevo order emails are built. Not built yet: photo upload, Docker, and connecting the website to the API. Its own `api/CLAUDE.md` has the details; `api/docs/fe/README.md` lists every route. |
+| `api/` | Kotlin / Spring Boot API from the Qucoon backend template (JDBI + raw SQL, Postgres, tables `qg_*`). Products, settings with delivery bands, guest checkout and orders, with server-side pricing. Paystack payments, owner sign-in, Brevo order emails and Cloudinary photo upload are built. Not built yet: Docker, and connecting the website to the API. Its own `api/CLAUDE.md` has the details; `api/docs/fe/README.md` lists every route. |
 | `.github/workflows/deploy-web.yml` | Builds `web/` and publishes it to GitHub Pages on every push to `main` that touches `web/`. |
 
 Run the demo: `cd web && npm install && npm run dev`. Build: `npm run build` (type-checks, then `dist/`).

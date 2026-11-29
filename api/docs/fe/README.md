@@ -45,6 +45,13 @@ The public sees visible products only; with the owner's token it includes hidden
 ```
 → the product. Its code comes from the name, and each size's code from its label. `117`: a product with this name exists. `106`: two sizes share a name, or a field failed.
 
+**Product photos** *(owner)*: three steps.
+1. **`POST product/upload-signature`** → `data`: `{ uploadUrl, cloudName, apiKey, timestamp, folder, allowedFormats, signature }`.
+2. POST the photo straight to `uploadUrl` as `multipart/form-data`, with `file` plus `api_key`, `timestamp`, `folder`, `allowed_formats` and `signature`, using the values exactly as given. Cloudinary answers with `secure_url`. Get a fresh signature for each upload.
+3. Send `secure_url` as `imageUrl` in `product/create` or `product/update`. Only URLs from our Cloudinary account are accepted (`106` otherwise).
+
+To show a photo at a sensible size, add a transformation after `/upload/`, e.g. `…/image/upload/f_auto,q_auto,w_900/v123/…`. That gives WebP or AVIF where the phone supports it, at 900 px wide.
+
 **`POST product/update`** *(owner)*: the whole product as it should be, with `productId`.
 - Send each existing size back **with its `code`** to change it in place. Its id stays the same, so carts and old orders still match.
 - A size without a `code` is new.

@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders
 
 class GlobalExceptionHandlerTest {
     private val service = mock(ProductService::class.java)
-    private val mvc = MockMvcBuilders.standaloneSetup(ProductController(service))
+    private val mvc = MockMvcBuilders.standaloneSetup(ProductController(service, mock(com.queensgallery.service.ImageUploadService::class.java)))
         .setControllerAdvice(GlobalExceptionHandler())
         .build()
 

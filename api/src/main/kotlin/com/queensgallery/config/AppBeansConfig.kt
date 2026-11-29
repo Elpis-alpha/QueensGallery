@@ -13,6 +13,7 @@ import java.time.ZoneId
     AppProps::class,
     SmtpProps::class,
     PaystackProps::class,
+    CloudinaryProps::class,
     SchedulerProps::class,
     AdminProps::class,
 )

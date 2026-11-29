@@ -5,6 +5,7 @@ import com.queensgallery.model.request.ProductUpdateRequest
 import com.queensgallery.model.response.BaseDataResponse
 import com.queensgallery.security.CurrentAdmin
 import com.queensgallery.security.OwnerOnly
+import com.queensgallery.service.ImageUploadService
 import com.queensgallery.service.ProductService
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
@@ -19,7 +20,10 @@ import org.springframework.web.bind.annotation.RestController
 @Tag(name = "Product")
 @RestController
 @RequestMapping("/{stage}/product")
-class ProductController(private val productService: ProductService) {
+class ProductController(
+    private val productService: ProductService,
+    private val imageUploadService: ImageUploadService,
+) {
 
     @OwnerOnly
     @PostMapping("/create")
@@ -44,6 +48,13 @@ class ProductController(private val productService: ProductService) {
         @PathVariable stage: String,
     ): BaseDataResponse {
         return productService.list(includeHidden = admin != null)
+    }
+
+    /** Signs one photo upload, which the admin page then sends straight to Cloudinary. */
+    @OwnerOnly
+    @PostMapping("/upload-signature")
+    fun uploadSignature(@PathVariable stage: String): BaseDataResponse {
+        return imageUploadService.signature()
     }
 
     @OwnerOnly

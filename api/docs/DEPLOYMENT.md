@@ -18,6 +18,9 @@ Keys are Spring property names.
   "datasource.url": "jdbc:postgresql://<host>:5432/<db>",
   "datasource.username": "",
   "datasource.password": "",
+  "cloudinary.cloudName": "",
+  "cloudinary.apiKey": "",
+  "cloudinary.apiSecret": "",
   "smtp.username": "<Brevo SMTP login>",
   "smtp.password": "<Brevo SMTP key>",
   "smtp.fromEmail": "<sender verified in Brevo>",
@@ -33,6 +36,8 @@ Keys are Spring property names.
 `admin.bootstrap.*` creates the owner account on the first start against an empty database. With `admin.bootstrap.password` set, that is her starting password (give it to her directly); otherwise a random one is emailed, so mail must work by then. Either way she must change it at first sign-in. Later starts ignore these keys.
 
 **Paystack:** add `paystack.secretKey` (the test key until launch, then the live one) and `paystack.callbackUrl` (the confirmation page, with `{ref}` where the order ref goes, e.g. `https://<site>/#/order/{ref}`). In the Paystack dashboard (Settings, API Keys & Webhooks), set the webhook URL to `https://<api host>/webhook/paystack`. The same secret key verifies webhook signatures.
+
+**Cloudinary:** add `cloudinary.cloudName`, `cloudinary.apiKey` and `cloudinary.apiSecret` (Cloudinary console, Settings, API Keys). The free plan has 25 credits a month: 1 credit is 1 GB of storage, 1 GB of bandwidth or 1,000 transformations.
 
 **Brevo:** in Brevo, add her Gmail as a sender (Senders & IP) and confirm it, then copy the SMTP login and create an SMTP key (Settings, SMTP & API). Host `smtp-relay.brevo.com` and port 587 are the defaults. Without her own domain, Brevo sends from an `@brevosend.com` address with her name, and replies go to `smtp.replyTo`. Before launch, place a test order and check the emails land in Gmail, Yahoo and Outlook inboxes, not spam.
 

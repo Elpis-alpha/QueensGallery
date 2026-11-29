@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service
 @Service
 class ProductService(
     private val productRepository: ProductRepository,
+    private val imageUploadService: ImageUploadService,
 ) {
 
     fun create(request: ProductCreateRequest): BaseDataResponse {
@@ -27,7 +28,7 @@ class ProductService(
             productCategory = request.category.trim(),
             productBlurb = request.blurb?.trim()?.ifEmpty { null },
             productArt = request.art,
-            productImageUrl = request.imageUrl?.trim()?.ifEmpty { null },
+            productImageUrl = imageUploadService.checkImageUrl(request.imageUrl),
             productVisible = request.visible,
         )
         val created = productRepository.create(product, toOptions(request.options), toContents(request.contents))
@@ -53,7 +54,7 @@ class ProductService(
             productCategory = request.category.trim(),
             productBlurb = request.blurb?.trim()?.ifEmpty { null },
             productArt = request.art,
-            productImageUrl = request.imageUrl?.trim()?.ifEmpty { null },
+            productImageUrl = imageUploadService.checkImageUrl(request.imageUrl),
             productVisible = request.visible,
         )
         val updated = productRepository.update(product, toOptions(request.options), toContents(request.contents))

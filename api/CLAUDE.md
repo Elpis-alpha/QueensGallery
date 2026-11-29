@@ -13,6 +13,7 @@ This started from the Qucoon base template, which is a guide to how our code loo
 | Integration | Purpose | Entry point |
 | --- | --- | --- |
 | Paystack | Payments (card, transfer, USSD, OPay) | `repository/api/PaystackApi` (initialize, verify, webhook signature) ← `service/PaymentService`; webhook at `POST /webhook/paystack` (`WebhookController`) |
+| Cloudinary | Product photos: the browser uploads straight to Cloudinary with a signature from us; photos never pass through the API | `service/ImageUploadService` (`POST product/upload-signature`, `checkImageUrl`) |
 | Brevo (SMTP relay) | Order confirmation to the buyer, new-order alert to the owner, the owner's first password | `utility/messaging/MailUtil` (JavaMailSender from `config/MailConfig`) ← `service/OrderNotificationService`; content in `utility/messaging/OrderEmails` |
 
 ## Build, run, test
@@ -39,6 +40,7 @@ This started from the Qucoon base template, which is a guide to how our code loo
 | --- | --- |
 | `AppProps` (`app`) | `stage` |
 | `DatasourceProperties` (`datasource`) | `url`, `username`, `password`, `hikari.*` |
+| `CloudinaryProps` (`cloudinary`) | `cloudName`, `apiKey`, `apiSecret` (signs uploads; never sent or logged), `folder` (default `queensgallery/products`). Unset = uploads refused |
 | `SmtpProps` (`smtp`) | `host` (default `smtp-relay.brevo.com`), `port` (587), `username`, `password` (Brevo SMTP login and key), `fromEmail` (a sender verified in Brevo), `fromName`, `replyTo` (her Gmail), `ownerEmail` (new-order alerts; defaults to `replyTo`). Unset `username` or `fromEmail` = emails are skipped |
 | `SchedulerProps` (`scheduler`) | `key`: shared secret for cron-called routes, sent as `X-Dispatch-Key` (`SchedulerKeyGuard`); unset = those routes refuse everything. No jobs yet |
 | `AdminProps` (`admin`) | `bootstrap.email`, `bootstrap.firstName`, `bootstrap.lastName`, optional `bootstrap.password` (a starting password given to her directly, not emailed; she must change it) |
@@ -69,13 +71,13 @@ Rules that matter:
 - **Statuses** (`utility/constant/OrderStatus`): delivery `PAID → OUT_FOR_DELIVERY → DELIVERED`, pickup `PAID → READY_FOR_PICKUP → COLLECTED`, `CANCELLED` from `AWAITING_PAYMENT` or `PAID`. `PAID` is set only by the payment. Updates are conditional on the status the owner saw.
 - **Sizes keep their ids:** product update matches sizes by `code`, updating in place, adding new ones and soft-deleting missing ones, so carts and `qg_order_item` foreign keys stay valid. Contents and delivery bands are replaced (old rows soft-deleted).
 - **Payments** (`PaymentService`): checkout calls `start`, which saves a fresh reference per attempt (`QG-12345-<10 random characters>`: Paystack refuses a reused one, and the confirmation page looks orders up by it, so it must not be guessable) and returns Paystack's page. `confirm(reference)` always asks Paystack's verify endpoint, finds the order by reference or by the `orderRef` Paystack echoes in the metadata (a late payment on an earlier attempt still counts), and marks it `PAID` only for status `success`, currency NGN and the exact total in kobo. It's called by the confirmation page (`POST order/verify`) and by the webhook (`charge.success`, HMAC-SHA512 signature checked), and is safe to repeat. A payment on a cancelled order is logged for a refund, not reopened. Webhook bodies carry card `authorization` data: those keys are masked in the logs (`SensitiveDetails`).
+- **Photos** (`ImageUploadService`): `upload-signature` (owner) returns the fields to post with the file to Cloudinary, signed with SHA-1 over the sorted params plus the secret, limited to our folder and to jpg/jpeg/png/webp/heic. The secret never leaves the server. Product create/update accept `imageUrl` only from `https://res.cloudinary.com/<our cloud>/`. Old photos aren't deleted when replaced (the free plan has room).
 - **Emails** (`OrderNotificationService.paid`): when a payment marks an order PAID (only the call that actually changed it, so never twice), the buyer gets a confirmation and the owner a new-order alert with phones, address, pin link and card message. Sent on the `taskExecutor` so mail never delays a payment; `MailUtil` swallows errors and never logs bodies. Everything the customer typed is HTML-escaped (`OrderEmails.esc`). Without her own domain, Brevo sends as `…@brevosend.com`; Reply-To is her Gmail. The emails are plain on purpose: their look follows the design pass.
 - **First admin** (`AdminBootstrapService`): the owner's account, created on startup only while `qg_admin` has no rows, from `admin.bootstrap.*`, with an emailed temporary password.
 
 ## Still to build
 
-1. Product photo upload (Cloudinary or S3); `productimageurl` holds the URL.
-2. Dockerfile and compose for the VPS.
+1. Dockerfile and compose for the VPS.
 
 ## Code conventions
 

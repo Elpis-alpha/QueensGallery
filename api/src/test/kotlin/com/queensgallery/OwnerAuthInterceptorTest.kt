@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders
 class OwnerAuthInterceptorTest {
     private val auth = mock(AdminAuthService::class.java)
     private val products = mock(ProductService::class.java)
-    private val mvc = MockMvcBuilders.standaloneSetup(ProductController(products))
+    private val mvc = MockMvcBuilders.standaloneSetup(ProductController(products, mock(com.queensgallery.service.ImageUploadService::class.java)))
         .addInterceptors(OwnerAuthInterceptor(auth))
         .setControllerAdvice(GlobalExceptionHandler())
         .build()
