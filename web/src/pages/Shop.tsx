@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ProductArt } from "../components/Art";
-import { ORDER_DEADLINE, type Product } from "../data";
+import type { Product } from "../data";
 import { longDate, naira } from "../format";
 import { useStore } from "../store";
 
@@ -50,7 +50,7 @@ function ProductCard({ product, wide }: { product: Product; wide?: boolean }) {
 }
 
 export function Shop() {
-  const { products } = useStore();
+  const { products, delivery } = useStore();
   const visible = products.filter((p) => p.visible);
   const groups = (["Cakes", "Hampers"] as const)
     .map((cat) => ({ cat, items: visible.filter((p) => p.category === cat) }))
@@ -63,13 +63,13 @@ export function Shop() {
           <p className="eyebrow">Christmas 2026</p>
           <h1>Christmas with Queensgallery</h1>
           <p className="hero__lead">
-            Rich fruity Christmas cakes and generous hampers, baked and packed to order. Delivered to your door or theirs.
+            Rich fruity Christmas cakes and generous hampers, baked and packed to order. Delivered to your door or theirs, anywhere in Ile-Ife.
           </p>
           <div className="hero__cta">
             <a className="btn btn--light" href="#Cakes" onClick={(e) => { e.preventDefault(); document.getElementById("Cakes")?.scrollIntoView({ behavior: "smooth" }); }}>Shop cakes</a>
             <a className="btn btn--outline-light" href="#Hampers" onClick={(e) => { e.preventDefault(); document.getElementById("Hampers")?.scrollIntoView({ behavior: "smooth" }); }}>Shop hampers</a>
           </div>
-          <p className="hero__note">Order by {longDate(ORDER_DEADLINE)} for Christmas delivery</p>
+          <p className="hero__note">Order by {longDate(delivery.deadline)} for Christmas delivery in Ife</p>
         </div>
       </section>
 

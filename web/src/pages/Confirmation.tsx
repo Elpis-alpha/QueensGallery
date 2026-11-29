@@ -30,7 +30,7 @@ export function Confirmation() {
         <div className="sum-row sum-row--total"><span>Paid</span><span>{naira(order.total)}</span></div>
         <dl className="facts">
           <dt>{order.fulfilment === "delivery" ? "Delivery" : "Pickup"}</dt>
-          <dd>{longDate(order.date)}{order.zone ? `, ${order.zone}` : ""}</dd>
+          <dd>{longDate(order.date)}{order.address ? `, ${order.address}` : ""}</dd>
           {order.isGift && order.recipient && (<><dt>For</dt><dd>{order.recipient.name}</dd></>)}
           {order.cardMessage && (<><dt>Card</dt><dd>&ldquo;{order.cardMessage}&rdquo;</dd></>)}
         </dl>

@@ -1,8 +1,15 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { DEFAULT_PRODUCTS, SAMPLE_ORDERS, type Order, type OrderStatus, type Product } from "./data";
+import {
+  DEFAULT_DELIVERY, DEFAULT_PRODUCTS, SAMPLE_ORDERS,
+  type DeliverySettings, type Order, type OrderStatus, type Product,
+} from "./data";
 
 // Demo-only state, kept in the browser so an order placed in the shop shows up in the admin.
-const KEYS = { products: "qg.v1.products", orders: "qg.v1.orders", cart: "qg.v1.cart", admin: "qg.v1.admin" };
+// Bump the version when a shape changes so old browsers start from the new samples.
+const KEYS = {
+  products: "qg.v3.products", orders: "qg.v3.orders", cart: "qg.v3.cart",
+  delivery: "qg.v3.delivery", admin: "qg.v3.admin",
+};
 
 function load<T>(key: string, fallback: T, storage: () => Storage = () => localStorage): T {
   try {
@@ -31,6 +38,8 @@ export interface CartLine {
 interface Store {
   products: Product[];
   saveProduct: (p: Product) => boolean;
+  delivery: DeliverySettings;
+  saveDelivery: (d: DeliverySettings) => void;
   cart: CartLine[];
   addToCart: (productId: string, optionId: string, qty?: number) => void;
   setQty: (productId: string, optionId: string, qty: number) => void;
@@ -50,12 +59,14 @@ const Ctx = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(() => load(KEYS.products, DEFAULT_PRODUCTS));
   const [orders, setOrders] = useState<Order[]>(() => load(KEYS.orders, SAMPLE_ORDERS));
+  const [delivery, setDelivery] = useState<DeliverySettings>(() => load(KEYS.delivery, DEFAULT_DELIVERY));
   const [cart, setCart] = useState<CartLine[]>(() => load(KEYS.cart, []));
   const [cartOpen, setCartOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState<boolean>(() => load(KEYS.admin, false, () => sessionStorage));
 
   useEffect(() => void save(KEYS.orders, orders), [orders]);
   useEffect(() => void save(KEYS.cart, cart), [cart]);
+  useEffect(() => void save(KEYS.delivery, delivery), [delivery]);
 
   const saveProduct = (p: Product) => {
     const next = products.some((x) => x.id === p.id)
@@ -112,13 +123,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     setProducts(DEFAULT_PRODUCTS);
     setOrders(SAMPLE_ORDERS);
+    setDelivery(DEFAULT_DELIVERY);
     setCart([]);
   };
 
   return (
     <Ctx.Provider
       value={{
-        products, saveProduct, cart, addToCart, setQty, clearCart: () => setCart([]),
+        products, saveProduct, delivery, saveDelivery: setDelivery, cart, addToCart, setQty, clearCart: () => setCart([]),
         cartOpen, setCartOpen, orders, placeOrder, setOrderStatus, isAdmin, setAdmin, resetDemo,
       }}
     >

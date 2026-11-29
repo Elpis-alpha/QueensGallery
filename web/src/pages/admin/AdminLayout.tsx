@@ -49,6 +49,7 @@ export function AdminLayout() {
           <nav className="admin__nav">
             <NavLink to="/admin/orders">Orders{toDeliver > 0 && <span className="pill">{toDeliver}</span>}</NavLink>
             <NavLink to="/admin/products">Products</NavLink>
+            <NavLink to="/admin/delivery">Delivery</NavLink>
             <Link to="/" target="_blank" rel="noreferrer">View shop &#8599;</Link>
           </nav>
           <div className="admin__actions">

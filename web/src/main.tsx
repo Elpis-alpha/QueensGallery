@@ -6,6 +6,7 @@ import { DemoBanner, SiteFooter, SiteHeader } from "./components/SiteHeader";
 import { Checkout } from "./pages/Checkout";
 import { Confirmation } from "./pages/Confirmation";
 import { Shop } from "./pages/Shop";
+import { AdminDelivery } from "./pages/admin/AdminDelivery";
 import { AdminLayout, AdminLogin } from "./pages/admin/AdminLayout";
 import { AdminOrderDetail, AdminOrders } from "./pages/admin/AdminOrders";
 import { AdminProducts } from "./pages/admin/AdminProducts";
@@ -49,6 +50,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="orders" element={<AdminOrders />} />
             <Route path="orders/:ref" element={<AdminOrderDetail />} />
             <Route path="products" element={<AdminProducts />} />
+            <Route path="delivery" element={<AdminDelivery />} />
           </Route>
         </Routes>
       </HashRouter>

@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { DELIVERY_DATES, DELIVERY_ZONES } from "../data";
+import { MapPicker } from "../components/MapPicker";
+import type { LatLng } from "../data";
 import { longDate, naira } from "../format";
+import { distanceKm, feeFor } from "../geo";
 import { useCartDetails, useStore } from "../store";
 
 const CARD_LIMIT = 200;
 
 export function Checkout() {
-  const { placeOrder } = useStore();
+  const { placeOrder, delivery } = useStore();
   const { lines, subtotal } = useCartDetails();
   const navigate = useNavigate();
 
@@ -15,14 +17,21 @@ export function Checkout() {
     name: "", phone: "", email: "",
     isGift: false, recipientName: "", recipientPhone: "", cardMessage: "",
     fulfilment: "delivery" as "delivery" | "pickup",
-    zone: DELIVERY_ZONES[0].id, address: "", date: DELIVERY_DATES[0], notes: "",
+    address: "", date: delivery.dates[0] ?? "", notes: "",
   });
+  const [pin, setPin] = useState<LatLng>();
+  const [locating, setLocating] = useState(false);
+  const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
   const [processing, setProcessing] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
-  const zone = DELIVERY_ZONES.find((z) => z.id === f.zone)!;
-  const deliveryFee = f.fulfilment === "delivery" ? zone.fee : 0;
+  const maxKm = Math.max(0, ...delivery.bands.map((b) => b.upToKm));
+  const km = pin ? distanceKm(delivery.shop, pin) : undefined;
+  const fee = km === undefined ? undefined : feeFor(km, delivery.bands);
+  const outOfRange = km !== undefined && fee === null;
+  const isDelivery = f.fulfilment === "delivery";
+  const deliveryFee = isDelivery ? fee ?? 0 : 0;
   const total = subtotal + deliveryFee;
 
   if (lines.length === 0) {
@@ -35,8 +44,29 @@ export function Checkout() {
     );
   }
 
+  const useMyLocation = () => {
+    if (!navigator.geolocation) return setError("Your browser can't share its location. Tap the map instead.");
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setPin({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocating(false);
+        setError("");
+      },
+      () => {
+        setLocating(false);
+        setError("We couldn't get your location. Tap the map to place the pin instead.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (isDelivery && !pin) return setError("Place the pin on the map where we should deliver.");
+    if (isDelivery && outOfRange) return setError("That spot is outside our delivery area. Choose pickup, or call us to arrange it.");
+    if (!f.date) return setError(`Choose a ${isDelivery ? "delivery" : "pickup"} date.`);
+    setError("");
     setPaying(true);
   };
 
@@ -51,8 +81,9 @@ export function Checkout() {
         recipient: f.isGift ? { name: f.recipientName.trim(), phone: f.recipientPhone.trim() } : undefined,
         cardMessage: f.cardMessage.trim() || undefined,
         fulfilment: f.fulfilment,
-        zone: f.fulfilment === "delivery" ? zone.label : undefined,
-        address: f.fulfilment === "delivery" ? f.address.trim() : undefined,
+        location: isDelivery ? pin : undefined,
+        distanceKm: isDelivery ? km : undefined,
+        address: isDelivery ? f.address.trim() : undefined,
         date: f.date,
         notes: f.notes.trim() || undefined,
       });
@@ -99,31 +130,55 @@ export function Checkout() {
           <fieldset className="panel">
             <legend>Delivery</legend>
             <div className="toggle">
-              <button type="button" className={f.fulfilment === "delivery" ? "is-on" : ""} onClick={() => setF({ ...f, fulfilment: "delivery" })}>Deliver it</button>
-              <button type="button" className={f.fulfilment === "pickup" ? "is-on" : ""} onClick={() => setF({ ...f, fulfilment: "pickup" })}>I'll pick it up</button>
+              <button type="button" className={isDelivery ? "is-on" : ""} onClick={() => setF({ ...f, fulfilment: "delivery" })}>Deliver it</button>
+              <button type="button" className={!isDelivery ? "is-on" : ""} onClick={() => setF({ ...f, fulfilment: "pickup" })}>I'll pick it up</button>
             </div>
-            {f.fulfilment === "delivery" ? (
+
+            {isDelivery ? (
               <>
+                <div className="field">
+                  <span>{f.isGift ? "Where should we deliver it?" : "Where should we deliver?"}</span>
+                  <p className="muted small map-help">Tap the map on the exact spot, then drag the pin if you need to. Delivery is within {maxKm} km of our shop in Ife.</p>
+                  <MapPicker
+                    center={pin ?? delivery.shop}
+                    fixed={delivery.shop}
+                    radiusKm={maxKm}
+                    pin={pin}
+                    pinLabel={f.isGift ? "Here" : "You"}
+                    onPin={(p) => { setPin(p); setError(""); }}
+                  />
+                  <div className="map-bar">
+                    <button type="button" className="btn btn--ghost btn--sm" onClick={useMyLocation} disabled={locating}>
+                      {locating ? "Finding you…" : "Use my current location"}
+                    </button>
+                    {km !== undefined && (
+                      outOfRange
+                        ? <span className="map-status map-status--bad">{km} km away: outside our delivery area</span>
+                        : <span className="map-status">{km} km from our shop &middot; <strong>{naira(fee!)}</strong></span>
+                    )}
+                  </div>
+                </div>
                 <label className="field">
-                  <span>Area</span>
-                  <select value={f.zone} onChange={set("zone")}>
-                    {DELIVERY_ZONES.map((z) => <option key={z.id} value={z.id}>{z.label} ({naira(z.fee)})</option>)}
-                  </select>
+                  <span>House number, street and area</span>
+                  <textarea required rows={2} value={f.address} onChange={set("address")} placeholder="e.g. 12 Adeyemi Street, Mayfair" />
                 </label>
-                <label className="field"><span>{f.isGift ? "Recipient's address" : "Delivery address"}</span><textarea required rows={2} value={f.address} onChange={set("address")} /></label>
               </>
             ) : (
-              <p className="muted small">Pickup address and times are shared after you order.</p>
+              <div className="pickup-note">
+                <span className="eyebrow">Pickup from</span>
+                <p>{delivery.pickupAddress}</p>
+              </div>
             )}
+
             <div className="field">
-              <span>{f.fulfilment === "delivery" ? "Delivery date" : "Pickup date"}</span>
+              <span>{isDelivery ? "Delivery date" : "Pickup date"}</span>
               <div className="date-chips">
-                {DELIVERY_DATES.map((d) => (
+                {delivery.dates.map((d) => (
                   <button type="button" key={d} className={"chip" + (f.date === d ? " is-on" : "")} onClick={() => setF({ ...f, date: d })}>{longDate(d)}</button>
                 ))}
               </div>
             </div>
-            <label className="field"><span>Anything else? <em className="muted">(optional)</em></span><input value={f.notes} onChange={set("notes")} placeholder="Gate code, landmark, best time to call…" /></label>
+            <label className="field"><span>Landmark or directions <em className="muted">(optional)</em></span><input value={f.notes} onChange={set("notes")} placeholder="Blue gate after the mosque, call on arrival…" /></label>
           </fieldset>
         </div>
 
@@ -138,8 +193,12 @@ export function Checkout() {
             ))}
           </ul>
           <div className="sum-row"><span>Subtotal</span><span>{naira(subtotal)}</span></div>
-          <div className="sum-row"><span>{f.fulfilment === "delivery" ? `Delivery (${zone.label})` : "Pickup"}</span><span>{deliveryFee ? naira(deliveryFee) : "Free"}</span></div>
+          <div className="sum-row">
+            <span>{isDelivery ? (km !== undefined && !outOfRange ? `Delivery (${km} km)` : "Delivery") : "Pickup"}</span>
+            <span>{!isDelivery ? "Free" : km === undefined ? <em className="muted">Place your pin</em> : outOfRange ? "—" : naira(deliveryFee)}</span>
+          </div>
           <div className="sum-row sum-row--total"><span>Total</span><span>{naira(total)}</span></div>
+          {error && <p className="error small" role="alert">{error}</p>}
           <button className="btn btn--primary btn--block" type="submit">Pay {naira(total)}</button>
           <p className="muted small center">Card, bank transfer, USSD or OPay</p>
         </aside>

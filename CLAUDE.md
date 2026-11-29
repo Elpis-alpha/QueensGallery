@@ -15,7 +15,8 @@ Run the demo: `cd web && npm install && npm run dev`. Build: `npm run build` (ty
 ## The demo
 
 - **Shop** (`/`): the cake with a size picker, hampers with "What's inside", cart drawer.
-- **Checkout** (`/checkout`): buyer details, gift toggle (recipient name and phone), card message (200 chars), delivery or pickup, area, delivery date. "Pay" opens a fake payment step; the real one is Paystack.
+- **Checkout** (`/checkout`): buyer details, gift toggle (recipient name and phone), card message (200 chars), delivery or pickup, a map pin for the exact spot (tap, drag, or "Use my current location"), street address, landmark, delivery date. "Pay" opens a fake payment step; the real one is Paystack.
+- **Delivery pricing** (`geo.ts`, admin **Delivery** page): fee = the distance band containing the straight-line distance from the shop to the customer's pin; beyond the last band = outside the delivery area (pickup only). She edits the shop pin, pickup address, bands, order deadline and dates. The rider gets a Google Maps link to the pin on the order. Maps are Leaflet + OpenStreetMap tiles (free, no key); production should use a tile provider's free tier or Google Maps, and could swap in Google road distance.
 - **Confirmation** (`/order/:ref`).
 - **Admin** (`/admin`, any password): orders (stats, status filter, table on desktop, cards on phones), order detail (status: Paid → Out for delivery → Delivered, or Cancelled; estimated Paystack fee and net), products (edit name, section, description, sizes and prices, contents, show/hide, photo upload resized in the browser; add a product).
 - **Reset demo** in the admin bar restores the sample orders and products.
@@ -42,7 +43,7 @@ The hamper contents are in `web/src/data.ts`, taken from her latest message (12:
 
 ## Open questions for the owner
 
-1. Delivery zones and fees, and the pickup address. The demo's zones (Lagos Mainland ₦3,000, Island ₦4,000, Lekki/Ajah ₦5,000), dates (15–24 Dec) and order deadline (20 Dec) are **placeholders**.
+1. **She is in Ile-Ife**: beside Ajibabs Autos & Gadgets, opposite My Car Wash, Ibadan–Ife Road, after the OAU campus gate and before Diganga Hotel (also described as opposite GLT church). Shop pin from her: 7°29'47.6"N 4°31'07.4"E = 7.496556, 4.518722 (plus code FGW9+JC Ife), set in `DEFAULT_DELIVERY`. The distance bands (₦1,000 within 3 km, ₦1,500 to 6 km, ₦2,500 to 10 km, ₦3,500 to 15 km), dates (15–24 Dec) and order deadline (20 Dec) are **placeholders** she should set.
 2. Last order date, delivery dates, and how many orders a day she can bake.
 3. Santa 4 Family: does it include the 8″ cake or a loaf? (Her list says "8″ rich fruity Christmas cake loaf".) Were Baskets and Net removed on purpose?
 4. Is the business CAC-registered (affects the Paystack account type and cap)?

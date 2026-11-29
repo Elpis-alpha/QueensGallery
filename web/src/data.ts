@@ -86,15 +86,39 @@ export const DEFAULT_PRODUCTS: Product[] = [
   },
 ];
 
-// Placeholders until she confirms zones and fees.
-export const DELIVERY_ZONES = [
-  { id: "mainland", label: "Lagos Mainland", fee: 3000 },
-  { id: "island", label: "Lagos Island / VI / Ikoyi", fee: 4000 },
-  { id: "lekki", label: "Lekki / Ajah", fee: 5000 },
-];
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
 
-export const DELIVERY_DATES = ["2026-12-15", "2026-12-17", "2026-12-19", "2026-12-21", "2026-12-23", "2026-12-24"];
-export const ORDER_DEADLINE = "2026-12-20";
+export interface DeliveryBand {
+  upToKm: number; // this band covers distances up to and including this many km from the shop
+  fee: number;
+}
+
+// Everything here is editable on the admin's Delivery page.
+export interface DeliverySettings {
+  shop: LatLng;
+  pickupAddress: string;
+  bands: DeliveryBand[]; // sorted by upToKm; beyond the last band = we don't deliver there
+  dates: string[];
+  deadline: string;
+}
+
+export const DEFAULT_DELIVERY: DeliverySettings = {
+  // Her shop, from the owner's pin: 7°29'47.6"N 4°31'07.4"E (plus code FGW9+JC Ife).
+  shop: { lat: 7.496556, lng: 4.518722 },
+  pickupAddress:
+    "Beside Ajibabs Autos & Gadgets, opposite My Car Wash, Ibadan–Ife Road (after the OAU campus gate, before Diganga Hotel), Ile-Ife",
+  bands: [
+    { upToKm: 3, fee: 1000 },
+    { upToKm: 6, fee: 1500 },
+    { upToKm: 10, fee: 2500 },
+    { upToKm: 15, fee: 3500 },
+  ],
+  dates: ["2026-12-15", "2026-12-17", "2026-12-19", "2026-12-21", "2026-12-23", "2026-12-24"],
+  deadline: "2026-12-20",
+};
 
 export type OrderStatus = "Paid" | "Out for delivery" | "Delivered" | "Cancelled";
 
@@ -119,7 +143,8 @@ export interface Order {
   recipient?: { name: string; phone: string };
   cardMessage?: string;
   fulfilment: "delivery" | "pickup";
-  zone?: string;
+  location?: LatLng; // the customer's pin
+  distanceKm?: number;
   address?: string;
   date: string;
   notes?: string;
@@ -131,16 +156,18 @@ export const SAMPLE_ORDERS: Order[] = [
     createdAt: "2026-11-28T09:12:00+01:00",
     items: [{ productId: "santa-4-family", name: "Santa 4 Family", optionLabel: "Hamper", price: 130000, qty: 1 }],
     subtotal: 130000,
-    deliveryFee: 5000,
-    total: 135000,
+    deliveryFee: 2500,
+    total: 132500,
     status: "Paid",
     customer: { name: "Adaeze Okafor", phone: "0803 555 0142", email: "adaeze@example.com" },
     isGift: true,
     recipient: { name: "Mrs. Funmi Bello", phone: "0812 555 0199" },
     cardMessage: "Merry Christmas from all of us at Okafor & Co. Thank you for a wonderful year!",
     fulfilment: "delivery",
-    zone: "Lekki / Ajah",
-    address: "14 Admiralty Way, Lekki Phase 1",
+    location: { lat: 7.4762, lng: 4.5701 },
+    distanceKm: 6.1,
+    address: "12 Adeyemi Street, Mayfair, Ile-Ife",
+    notes: "Blue gate after the mosque",
     date: "2026-12-21",
   },
   {
@@ -164,15 +191,16 @@ export const SAMPLE_ORDERS: Order[] = [
     createdAt: "2026-11-26T12:05:00+01:00",
     items: [{ productId: "santa-for-friends", name: "Santa for Friends", optionLabel: "Hamper", price: 65000, qty: 3 }],
     subtotal: 195000,
-    deliveryFee: 3000,
-    total: 198000,
+    deliveryFee: 1000,
+    total: 196000,
     status: "Delivered",
     customer: { name: "Chioma Eze", phone: "0816 555 0177", email: "chioma@example.com" },
     isGift: false,
     cardMessage: "Season's greetings!",
     fulfilment: "delivery",
-    zone: "Lagos Mainland",
-    address: "22 Allen Avenue, Ikeja",
+    location: { lat: 7.5112, lng: 4.5368 },
+    distanceKm: 2.6,
+    address: "Faculty of Pharmacy, OAU campus, Ile-Ife",
     date: "2026-12-15",
   },
 ];

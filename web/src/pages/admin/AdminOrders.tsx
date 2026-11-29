@@ -2,11 +2,14 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { OrderStatus } from "../../data";
 import { dateTime, longDate, naira, paystackFee } from "../../format";
+import { mapsLink } from "../../geo";
 import { useStore } from "../../store";
 
 const FILTERS: (OrderStatus | "All")[] = ["All", "Paid", "Out for delivery", "Delivered", "Cancelled"];
 const statusClass = (s: OrderStatus) => "status status--" + s.toLowerCase().replace(/ /g, "-");
-const itemSummary = (items: { name: string; optionLabel: string; qty: number }[]) =>
+const where = (o: { fulfilment: string; distanceKm?: number }) =>
+  o.fulfilment === "delivery" ? `Delivery, ${o.distanceKm ?? "?"} km` : "Pickup";
+const itemSummary =(items: { name: string; optionLabel: string; qty: number }[]) =>
   items.map((i) => `${i.qty} × ${i.name}${i.optionLabel !== "Hamper" ? ` (${i.optionLabel})` : ""}`).join(", ");
 
 export function AdminOrders() {
@@ -54,7 +57,7 @@ export function AdminOrders() {
                   <td><strong>{o.ref}</strong><span className="muted small block">{dateTime(o.createdAt)}</span></td>
                   <td>{o.customer.name}<span className="muted small block">{o.customer.phone}</span></td>
                   <td className="orders__items">{itemSummary(o.items)}</td>
-                  <td>{longDate(o.date)}<span className="muted small block">{o.fulfilment === "delivery" ? o.zone : "Pickup"}</span></td>
+                  <td>{longDate(o.date)}<span className="muted small block">{where(o)}</span></td>
                   <td className="num">{naira(o.total)}</td>
                   <td><span className={statusClass(o.status)}>{o.status}</span></td>
                 </tr>
@@ -75,7 +78,7 @@ export function AdminOrders() {
               </div>
               <p className="order-card__items">{itemSummary(o.items)}</p>
               <div className="order-card__meta">
-                <span>{o.customer.name}<span className="muted small block">{longDate(o.date)} &middot; {o.fulfilment === "delivery" ? o.zone : "Pickup"}</span></span>
+                <span>{o.customer.name}<span className="muted small block">{longDate(o.date)} &middot; {where(o)}</span></span>
                 <strong>{naira(o.total)}</strong>
               </div>
             </Link>
@@ -132,9 +135,14 @@ export function AdminOrderDetail() {
           <h2>{o.fulfilment === "delivery" ? "Delivery" : "Pickup"}</h2>
           <dl className="facts">
             <dt>Date</dt><dd>{longDate(o.date)}</dd>
-            {o.fulfilment === "delivery" && (<><dt>Area</dt><dd>{o.zone}</dd><dt>Address</dt><dd>{o.address}</dd></>)}
-            {o.notes && (<><dt>Notes</dt><dd>{o.notes}</dd></>)}
+            {o.fulfilment === "delivery" && (<><dt>Address</dt><dd>{o.address}</dd><dt>Distance</dt><dd>{o.distanceKm} km from the shop</dd></>)}
+            {o.notes && (<><dt>Landmark</dt><dd>{o.notes}</dd></>)}
           </dl>
+          {o.location && (
+            <a className="btn btn--ghost btn--sm maps-btn" href={mapsLink(o.location)} target="_blank" rel="noreferrer">
+              Open the pin in Google Maps &#8599;
+            </a>
+          )}
           {o.cardMessage && (
             <div className="card-msg">
               <span className="eyebrow">Card message</span>
