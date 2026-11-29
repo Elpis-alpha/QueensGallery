@@ -14,6 +14,7 @@ import com.queensgallery.model.response.OrderResponse
 import com.queensgallery.repository.database.OrderRepository
 import com.queensgallery.repository.database.ProductRepository
 import com.queensgallery.repository.database.SettingRepository
+import com.queensgallery.service.PaymentService
 import com.queensgallery.service.OrderService
 import com.queensgallery.support.Fixture
 import com.queensgallery.utility.constant.OrderStatus
@@ -58,6 +59,7 @@ class OrderServiceTest {
         )
         `when`(f.dependency(OrderRepository::class.java).create(any() ?: Order(), anyList()))
             .thenAnswer { it.getArgument<Order>(0).apply { orderId = 1 } }
+        `when`(f.dependency(PaymentService::class.java).start(any() ?: Order())).thenReturn("https://checkout.paystack.com/abc")
         return f
     }
 
@@ -74,6 +76,7 @@ class OrderServiceTest {
         assertEquals(OrderStatus.AWAITING_PAYMENT, data.status)
         assertTrue(data.ref!!.matches(Regex("QG-\\d{5}")))
         assertEquals("Loaf", data.items.single().optionLabel)
+        assertEquals("https://checkout.paystack.com/abc", data.paymentUrl)
     }
 
     @Test

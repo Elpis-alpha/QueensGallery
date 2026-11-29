@@ -32,13 +32,14 @@ class OrderService(
     private val orderRepository: OrderRepository,
     private val productRepository: ProductRepository,
     private val settingRepository: SettingRepository,
+    private val paymentService: PaymentService,
     private val clock: Clock,
 ) {
     private val logger = KotlinLogging.logger {}
 
     /**
      * Checkout. Every price comes from the database and the delivery fee from the pin, never from the browser.
-     * The order starts AWAITING_PAYMENT.
+     * The order starts AWAITING_PAYMENT and the response carries the Paystack page to pay on.
      */
     fun create(request: OrderCreateRequest): BaseDataResponse {
         val setting = settingRepository.read() ?: throw SuspectedMalfunction("Shop settings are missing.")
@@ -112,8 +113,8 @@ class OrderService(
             order.orderRef = "QG-" + Random.nextInt(10000, 100000)
             val created = orderRepository.create(order, items)
             if (created != null) {
-                // TODO: start the Paystack payment here and return its checkout link with the order.
-                return BaseDataResponse("00", "Order created.", toResponse(created, items))
+                val paymentUrl = paymentService.start(created)
+                return BaseDataResponse("00", "Order created.", toResponse(created, items).copy(paymentUrl = paymentUrl))
             }
         }
         logger.error { "Could not find a free order ref after $REF_ATTEMPTS attempts" }
@@ -125,6 +126,21 @@ class OrderService(
     fun read(orderRef: String): BaseDataResponse {
         val order = orderRepository.readByRef(orderRef.trim()) ?: throw UnableToLocateRecordException("Order not found.")
         return BaseDataResponse("00", "Success", toResponse(order, orderRepository.readItems(listOf(order.orderId!!))))
+    }
+
+    /** A new payment attempt for an order still awaiting payment. */
+    fun pay(orderRef: String): BaseDataResponse {
+        val order = orderRepository.readByRef(orderRef.trim()) ?: throw UnableToLocateRecordException("Order not found.")
+        if (order.orderStatus != OrderStatus.AWAITING_PAYMENT) throw BadRequestException("This order is ${label(order.orderStatus)}, so there's nothing to pay.")
+        val paymentUrl = paymentService.start(order)
+        return BaseDataResponse("00", "Payment started.", toResponse(order, orderRepository.readItems(listOf(order.orderId!!))).copy(paymentUrl = paymentUrl))
+    }
+
+    /** The confirmation page, after Paystack sends the buyer back: checks the payment and returns the order. */
+    fun verifyPayment(reference: String): BaseDataResponse {
+        val order = paymentService.confirm(reference.trim()) ?: throw UnableToLocateRecordException("We couldn't find that payment.")
+        val message = if (order.orderStatus == OrderStatus.AWAITING_PAYMENT) "We haven't received this payment yet." else "Success"
+        return BaseDataResponse("00", message, toResponse(order, orderRepository.readItems(listOf(order.orderId!!))))
     }
 
     // TODO: owner only, once auth exists.

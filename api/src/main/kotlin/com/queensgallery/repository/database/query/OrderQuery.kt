@@ -66,6 +66,35 @@ object OrderQuery {
         WHERE orderId = :orderId
     """
 
+    const val READ_BY_PAYSTACK_REFERENCE = """
+        SELECT * FROM ${PrefixConstant.ENTITY}ORDER
+        WHERE orderPaystackReference = :reference
+    """
+
+    /** Each payment attempt gets its own reference; the latest one is kept on the order. */
+    const val SET_PAYSTACK_REFERENCE = """
+        UPDATE ${PrefixConstant.ENTITY}ORDER SET
+            orderPaystackReference = :reference,
+            orderUpdatedAt = (CURRENT_TIMESTAMP AT TIME ZONE 'Africa/Lagos')
+        WHERE orderId = :orderId
+        AND orderStatus = 'AWAITING_PAYMENT'
+    """
+
+    /**
+     * Only an order still awaiting payment turns PAID, so a repeated webhook changes nothing.
+     * Keeps the reference that was actually paid (a buyer may have started more than one attempt).
+     */
+    const val MARK_PAID = """
+        UPDATE ${PrefixConstant.ENTITY}ORDER SET
+            orderStatus = 'PAID',
+            orderPaystackReference = :reference,
+            orderPaidAt = (CURRENT_TIMESTAMP AT TIME ZONE 'Africa/Lagos'),
+            orderUpdatedAt = (CURRENT_TIMESTAMP AT TIME ZONE 'Africa/Lagos')
+        WHERE orderId = :orderId
+        AND orderStatus = 'AWAITING_PAYMENT'
+        RETURNING *
+    """
+
     const val READ_ALL = """
         SELECT * FROM ${PrefixConstant.ENTITY}ORDER
         ORDER BY orderCreatedAt DESC, orderId DESC

@@ -14,6 +14,11 @@ interface OrderRepository {
     fun create(order: Order, items: List<OrderItem>): Order?
     fun readByRef(orderRef: String): Order?
     fun readById(orderId: Int): Order?
+    fun readByPaystackReference(reference: String): Order?
+    /** False = the order isn't awaiting payment any more. */
+    fun setPaystackReference(orderId: Int, reference: String): Boolean
+    /** Null = the order isn't awaiting payment any more (already paid, or cancelled). */
+    fun markPaid(orderId: Int, reference: String): Order?
     fun readAll(): List<Order>
     fun readItems(orderIds: List<Int>): List<OrderItem>
     /** Null = the order isn't in [fromStatus] any more (or doesn't exist). */
@@ -54,6 +59,36 @@ class OrderRepositoryImpl(private val jdbi: Jdbi) : OrderRepository {
         return jdbi.withHandle<Order?, Exception> { handle ->
             handle.createQuery(OrderQuery.READ_BY_ID)
                 .bind("orderId", orderId)
+                .mapTo<Order>()
+                .findOne()
+                .orElse(null)
+        }
+    }
+
+    override fun readByPaystackReference(reference: String): Order? {
+        return jdbi.withHandle<Order?, Exception> { handle ->
+            handle.createQuery(OrderQuery.READ_BY_PAYSTACK_REFERENCE)
+                .bind("reference", reference)
+                .mapTo<Order>()
+                .findOne()
+                .orElse(null)
+        }
+    }
+
+    override fun setPaystackReference(orderId: Int, reference: String): Boolean {
+        return jdbi.withHandle<Boolean, Exception> { handle ->
+            handle.createUpdate(OrderQuery.SET_PAYSTACK_REFERENCE)
+                .bind("orderId", orderId)
+                .bind("reference", reference)
+                .execute() == 1
+        }
+    }
+
+    override fun markPaid(orderId: Int, reference: String): Order? {
+        return jdbi.withHandle<Order?, Exception> { handle ->
+            handle.createQuery(OrderQuery.MARK_PAID)
+                .bind("orderId", orderId)
+                .bind("reference", reference)
                 .mapTo<Order>()
                 .findOne()
                 .orElse(null)

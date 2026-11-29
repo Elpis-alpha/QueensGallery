@@ -28,6 +28,15 @@ data class AppProps(
     val stage: String = "dev",
 )
 
+@ConfigurationProperties(prefix = "paystack")
+data class PaystackProps(
+    /** sk_test_… or sk_live_…. Never logged. Also the webhook signing key. */
+    val secretKey: String? = null,
+    val baseUrl: String = "https://api.paystack.co",
+    /** Where Paystack sends the buyer after paying. "{ref}" becomes the order ref. */
+    val callbackUrl: String? = null,
+)
+
 @ConfigurationProperties(prefix = "smtp")
 data class SmtpProps(
     val apikey: String? = null,

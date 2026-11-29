@@ -30,7 +30,9 @@ Keys are Spring property names.
 
 `admin.bootstrap.*` creates the owner account on the first start against an empty database and emails her a temporary password, so mail must work by then. Later starts ignore these keys.
 
-Paystack and Brevo keys get added here when those are built.
+**Paystack:** add `paystack.secretKey` (the test key until launch, then the live one) and `paystack.callbackUrl` (the confirmation page, with `{ref}` where the order ref goes, e.g. `https://<site>/#/order/{ref}`). In the Paystack dashboard (Settings, API Keys & Webhooks), set the webhook URL to `https://<api host>/webhook/paystack`. The same secret key verifies webhook signatures.
+
+Brevo keys get added here when email is built.
 
 ## Routes
 

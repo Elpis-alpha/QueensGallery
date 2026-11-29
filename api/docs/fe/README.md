@@ -64,6 +64,7 @@ It lists hidden products too. The shop should filter on `visible` until auth sep
   "items": [{ "productId": 100, "productOptionId": 100, "quantity": 2 }] }
 ```
 → the order, with:
+- **`paymentUrl`: send the buyer there to pay** (Paystack's page: card, transfer, USSD, OPay);
 - `status: "AWAITING_PAYMENT"` and its `ref` (`QG-12345`);
 - `subtotal`, `deliveryFee`, `distanceKm` and `total`;
 - `items[]`, each with `name`, `optionLabel`, `price`, `quantity` and `lineTotal`.
@@ -78,7 +79,14 @@ Rules:
   - orders closed;
   - a pin outside the delivery area, or a missing pin or address;
   - a gift without a recipient, or without a Nigerian recipient number.
-- **Coming next:** this will also return the Paystack checkout link, and the order turns `PAID` when Paystack confirms.
+- After paying, Paystack sends the buyer to the confirmation page with `?trxref=…&reference=…` added. Call `order/verify` with that `reference`.
+
+**`POST order/verify`** (confirmation page, public): `{ "reference": "QG-12345-MJ4K2" }` → the order as it now stands.
+- The server asks Paystack directly and marks the order `PAID` only if the payment succeeded for the exact total in naira.
+- If it's still `AWAITING_PAYMENT`, the message says the payment hasn't arrived. Offer "Try paying again" (`order/pay`), or poll a few times: Paystack's webhook may confirm it a moment later.
+- `25`: unknown reference.
+
+**`POST order/pay`** (public): `{ "orderRef": "QG-12345" }` → the order with a fresh `paymentUrl`, for a buyer who closed Paystack's page. `106`: the order is already paid or cancelled.
 
 **`GET order/{ref}`** (confirmation page) → the order. `25`: not found. *Before launch, this will need the buyer's email or phone as well.*
 

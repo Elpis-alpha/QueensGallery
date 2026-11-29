@@ -17,8 +17,9 @@ object SensitiveDetails {
         "answer", "answers", "newAnswers", "securityAnswer", "token", "accessToken", "refreshToken", "sessionToken",
         "sessionId", "authorization", "auth", "secret", "apiKey", "authenticationKey", "validationToken",
         "challengeToken", "resetToken", "deviceToken", "verificationToken", "pushId",
+        "authorization_code", "authorizationCode", "signature",
         "ledgerBalance", "availableBalance", "withdrawableBalance", "withdrawableAmount", "accountBalance",
         "balance", "balanceInNaira", "openingBalance", "maximumBalance", "maximumDeposit",
     )
-    val SENSITIVE_HEADERS = listOf("authorization", "auth", "cookie", "set-cookie", "x-api-key", "x-auth-token", "x-access-token", "x-dispatch-key")
+    val SENSITIVE_HEADERS = listOf("authorization", "auth", "cookie", "set-cookie", "x-api-key", "x-auth-token", "x-access-token", "x-dispatch-key", "x-paystack-signature")
 }

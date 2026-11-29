@@ -27,6 +27,8 @@ data class OrderResponse(
     val paidAt: String? = null,
     val createdAt: String? = null,
     val items: List<OrderItemResponse> = emptyList(),
+    /** Only when a payment was just started: send the buyer here to pay. */
+    val paymentUrl: String? = null,
 )
 
 data class OrderItemResponse(

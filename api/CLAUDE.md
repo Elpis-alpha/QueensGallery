@@ -12,7 +12,7 @@ This started from the Qucoon base template, which is a guide to how our code loo
 
 | Integration | Purpose | Entry point |
 | --- | --- | --- |
-| Paystack | Payments (card, transfer, USSD, OPay) | Not built yet: initialize at checkout, verify by webhook |
+| Paystack | Payments (card, transfer, USSD, OPay) | `repository/api/PaystackApi` (initialize, verify, webhook signature) ← `service/PaymentService`; webhook at `POST /webhook/paystack` (`WebhookController`) |
 | Brevo (SMTP) | Order emails, the owner's temporary password | `utility/messaging/MailUtil` (still the template's SendGrid code; switch to Brevo SMTP) |
 
 ## Build, run, test
@@ -42,6 +42,7 @@ This started from the Qucoon base template, which is a guide to how our code loo
 | `SmtpProps` (`smtp`) | `apikey`, `fromEmail`, `fromName` |
 | `SchedulerProps` (`scheduler`) | `key`: shared secret for cron-called routes, sent as `X-Dispatch-Key` (`SchedulerKeyGuard`); unset = those routes refuse everything. No jobs yet |
 | `AdminProps` (`admin`) | `bootstrap.email`, `bootstrap.firstName`, `bootstrap.lastName` (the owner's account) |
+| `PaystackProps` (`paystack`) | `secretKey` (also verifies webhook signatures), `baseUrl` (default `https://api.paystack.co`), `callbackUrl` (`{ref}` becomes the order ref) |
 
 `AppBeansConfig` also provides the business `Clock` (Africa/Lagos). Use it for "today", never `LocalDate.now()`.
 
@@ -67,15 +68,15 @@ Rules that matter:
 - **Order refs** are `QG-` + 5 digits, retried on a clash. Short enough to read on the phone, and so guessable: `GET order/{ref}` must be protected before launch (TODO in `OrderService.read`).
 - **Statuses** (`utility/constant/OrderStatus`): delivery `PAID → OUT_FOR_DELIVERY → DELIVERED`, pickup `PAID → READY_FOR_PICKUP → COLLECTED`, `CANCELLED` from `AWAITING_PAYMENT` or `PAID`. `PAID` is set only by the payment. Updates are conditional on the status the owner saw.
 - **Sizes keep their ids:** product update matches sizes by `code`, updating in place, adding new ones and soft-deleting missing ones, so carts and `qg_order_item` foreign keys stay valid. Contents and delivery bands are replaced (old rows soft-deleted).
+- **Payments** (`PaymentService`): checkout calls `start`, which saves a fresh reference per attempt (`QG-12345-<base36 time>`, since Paystack refuses a reused one) and returns Paystack's page. `confirm(reference)` always asks Paystack's verify endpoint, finds the order by reference or by the `orderRef` Paystack echoes in the metadata (a late payment on an earlier attempt still counts), and marks it `PAID` only for status `success`, currency NGN and the exact total in kobo. It's called by the confirmation page (`POST order/verify`) and by the webhook (`charge.success`, HMAC-SHA512 signature checked), and is safe to repeat. A payment on a cancelled order is logged for a refund, not reopened. Webhook bodies carry card `authorization` data: those keys are masked in the logs (`SensitiveDetails`).
 - **First admin** (`AdminBootstrapService`): the owner's account, created on startup only while `qg_admin` has no rows, from `admin.bootstrap.*`, with an emailed temporary password.
 
 ## Still to build
 
-1. Paystack: initialize a transaction in `OrderService.create` and return the checkout link; `POST /webhook/paystack` verifies the signature, checks amount and reference, and sets `PAID` + `orderpaidat` (idempotent).
-2. Owner sign-in on `qg_admin`, then protect the owner routes and `GET order/{ref}`.
-3. Email through Brevo SMTP: order confirmation to the buyer and a new-order alert to the owner (Reply-To her Gmail; no domain yet, so Brevo sends from `@brevosend.com`).
-4. Product photo upload (Cloudinary or S3); `productimageurl` holds the URL.
-5. Dockerfile and compose for the VPS.
+1. Owner sign-in on `qg_admin`, then protect the owner routes and `GET order/{ref}`.
+2. Email through Brevo SMTP: order confirmation to the buyer and a new-order alert to the owner (Reply-To her Gmail; no domain yet, so Brevo sends from `@brevosend.com`).
+3. Product photo upload (Cloudinary or S3); `productimageurl` holds the URL.
+4. Dockerfile and compose for the VPS.
 
 ## Code conventions
 

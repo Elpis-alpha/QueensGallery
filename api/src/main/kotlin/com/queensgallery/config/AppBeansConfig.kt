@@ -12,6 +12,7 @@ import java.time.ZoneId
 @EnableConfigurationProperties(
     AppProps::class,
     SmtpProps::class,
+    PaystackProps::class,
     SchedulerProps::class,
     AdminProps::class,
 )

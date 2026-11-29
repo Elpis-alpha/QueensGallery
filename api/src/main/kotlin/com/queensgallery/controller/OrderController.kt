@@ -1,6 +1,8 @@
 package com.queensgallery.controller
 
 import com.queensgallery.model.request.OrderCreateRequest
+import com.queensgallery.model.request.OrderPayRequest
+import com.queensgallery.model.request.OrderVerifyRequest
 import com.queensgallery.model.request.OrderUpdateRequest
 import com.queensgallery.model.response.BaseDataResponse
 import com.queensgallery.service.OrderService
@@ -22,6 +24,18 @@ class OrderController(private val orderService: OrderService) {
     @PostMapping("/create")
     fun create(@Valid @RequestBody request: OrderCreateRequest, @PathVariable stage: String): BaseDataResponse {
         return orderService.create(request)
+    }
+
+    /** Pay again for an order still awaiting payment. Public. */
+    @PostMapping("/pay")
+    fun pay(@Valid @RequestBody request: OrderPayRequest, @PathVariable stage: String): BaseDataResponse {
+        return orderService.pay(request.orderRef)
+    }
+
+    /** The confirmation page, with the reference Paystack adds to the callback URL. Public. */
+    @PostMapping("/verify")
+    fun verify(@Valid @RequestBody request: OrderVerifyRequest, @PathVariable stage: String): BaseDataResponse {
+        return orderService.verifyPayment(request.reference)
     }
 
     /** The confirmation page. See the TODO in OrderService.read before launch. */
