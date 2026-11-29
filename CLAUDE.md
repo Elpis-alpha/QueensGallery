@@ -23,9 +23,17 @@ Run the demo: `cd web && npm install && npm run dev`. Build: `npm run build` (ty
 - No product photos exist yet, so `components/Art.tsx` draws SVG placeholders; an uploaded photo replaces one.
 - Newer Chrome returns a promise from `window.scrollTo`, so effects must use a block body (`useEffect(() => { … })`), never an expression body that returns a value.
 
-## Visual design (pending)
+## Brand material from the owner (29 Nov 2026)
 
-`docs/design/README.md` holds the full visual brief from the 29 Nov 2026 review: the ranked plan with exact CSS, illustration specs, tokens, the Yoruba motif system and the avoid list, plus `docs/design/lookbook/` (mock-up images) and `docs/design/mocks/` (prototype HTML to copy from). Decisions are still open: the look (A, Blend or B), the heading font (Fraunces breaks Yoruba tone marks), motion, and the greeting. Apply it in one pass once they're settled. For this user, "UI" means visual beauty, not UX.
+Sent after she saw the demo (she said she loves it: "soooo nice and beautiful").
+
+- `docs/QG - Brand Deck.pdf`: her brand deck.
+- `docs/Assets/`: logo (wordmark and stacked wordmark), logomark, brand pattern and letterhead, as SVG, PNG, PDF, AI and EPS.
+- `docs/WhatsApp Image 2026-11-29 at 11.51.40.jpeg`: her Christmas 2026 flier, with prices, hamper contents, contact details and product photos.
+
+## Earlier visual review
+
+`docs/design/` is a visual review made on 29 Nov 2026, before the brand material above arrived, so it doesn't use her brand. Anyone doing their own design pass may want to form a view from her material first and read it afterwards. For this user, "UI" means visual beauty, not UX.
 
 ## Catalogue (from the owner, 23 Nov 2026)
 
@@ -35,7 +43,14 @@ Run the demo: `cd web && npm install && npm run dev`. Build: `npm run build` (ty
 | Santa 4 Family hamper | ₦130,000 |
 | Santa for Friends hamper | ₦65,000 |
 
-The hamper contents are in `web/src/data.ts`, taken from her latest message (12:10, which dropped "Baskets" and "Net").
+The hamper contents are in `web/src/data.ts` and `api/.../V10__seed_christmas_catalogue.sql`, taken from her latest message (12:10, which dropped "Baskets" and "Net").
+
+**Her Christmas flier (29 Nov 2026) differs, and the site doesn't reflect it yet:**
+- Santa 4 Family **₦150,000** and Santa 4 Friends **₦75,000** (the list above says ₦130,000 and ₦65,000). The flier spells both "Santa 4".
+- Santa 4 Family: **5kg** Golden Sella Basmati (not two 2kg), **Peak** Milk, "complimentary cards".
+- Contact: WhatsApp **+234 815 164 5058**; Instagram **@queensgallery_dine** and **@queensgallery_cake**; TikTok **@Queensgallery_ile ife**. Location: "Ibadan road, just before new Diganga hostel".
+- Her real cake is topped with candied fruit, orange slices and cashews, with no icing. The hamper is a cellophane-wrapped basket with a gold bow.
+- The brand deck describes a wider business than Christmas: breakfasts, small chops, cakes and desserts.
 
 ## Decisions so far
 
@@ -52,8 +67,8 @@ The hamper contents are in `web/src/data.ts`, taken from her latest message (12:
 3. Santa 4 Family: does it include the 8″ cake or a loaf? (Her list says "8″ rich fruity Christmas cake loaf".) Were Baskets and Net removed on purpose?
 4. Is the business CAC-registered (affects the Paystack account type and cap)?
 5. Does she absorb the Paystack fee or pass it on?
-6. Contact phone and WhatsApp for the footer.
-7. Photos for each product.
+6. Contact: on the flier now (above). Confirm which Instagram account the shop should link to, and whether the flier prices replace the 23 Nov list.
+7. Photos for each product. The flier has product shots of the three cake sizes and the hamper; she'll upload her own through the admin.
 
 **Questions doc sent to her:** `.docs/bakery-site/what-we-need-from-you.docx` in the Thrive repo folder (contact, story, servings, alcohol, hamper sizes, capacity and closed days, CAC, Paystack fee, international cards, rules). Daily order caps, closed days and an admin "due today" bake list are the next likely features (from the 29 Nov 2026 review).
 

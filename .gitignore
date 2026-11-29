@@ -9,3 +9,5 @@ dist/
 build/
 .gradle/
 out/
+# The owner's asset zip is unpacked into docs/Assets
+docs/*.zip
